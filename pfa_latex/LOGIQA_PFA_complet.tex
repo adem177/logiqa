@@ -1,0 +1,1131 @@
+% =====================================================================
+%  LOGIQA — Rapport du Projet de Fin d'Année (version corrigée)
+%  Compilation : pdflatex main.tex  (2 passes minimum)
+%  Ou : Overleaf → Compiler (pdfLaTeX)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Encodage et langue ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french,shorthands=off]{babel}
+\usepackage{lmodern}
+
+% ---------- Mise en page ----------
+\usepackage[margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+% ---------- Couleurs du document ----------
+\definecolor{bleu}{HTML}{1F3864}
+\definecolor{indigo}{HTML}{6366F1}
+\definecolor{grisf}{HTML}{555555}
+
+% ---------- En-têtes / pieds de page ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{grisf}{LOGIQA — Rapport de PFA}}
+\fancyhead[R]{\small\textcolor{grisf}{\nouppercase{\leftmark}}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Liens hypertextes ----------
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=indigo,
+  citecolor=bleu,
+  pdftitle={LOGIQA — Rapport du Projet de Fin d'Année},
+  pdfauthor={Adem Dridi}
+}
+
+% ---------- Commandes utiles ----------
+\newcommand{\code}[1]{\texttt{\textcolor{black}{#1}}}
+\newcommand{\endpoint}[2]{\texttt{#1} \textcolor{grisf}{#2}}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+% ---------- Pages de garde et liminaires ----------
+
+% ==================== FRONT.TEX ====================
+
+% ===================== PAGE DE GARDE =====================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\vspace*{1cm}
+{\Large\bfseries\textcolor{bleu}{Université de Sfax}}\\[0.3cm]
+{\large Institut Supérieur d'Informatique et de Multimédia de Sfax}
+
+\vspace{1.5cm}
+{\color{indigo}\rule{0.6\textwidth}{1.5pt}}
+
+\vspace{1cm}
+{\LARGE\bfseries\textcolor{bleu}{Rapport du Projet de Fin d'Année}}
+
+\vspace{1cm}
+{\large Présenté à l'Institut Supérieur d'Informatique et de Multimédia de Sfax}
+
+\vspace{0.8cm}
+{\large Effectué au sein de l'entreprise \textbf{GX GENEX}}
+
+\vspace{1.5cm}
+\includegraphics[width=0.32\textwidth]{fig1-logo.png}\\[0.5cm]
+{\Huge\bfseries\textcolor{indigo}{LOGIQA}}\\[0.3cm]
+{\Large Plateforme e-learning}
+
+\vspace{1.5cm}
+{\color{indigo}\rule{0.6\textwidth}{1.5pt}}
+
+\vspace{1cm}
+{\large\textbf{Par :} ADEM DRIDI}\\[0.2cm]
+{\large Licence en Science de l'Informatique}\\[0.2cm]
+{\large Spécialité : Analyse de Données et Big Data}
+
+\vspace{0.8cm}
+{\large\textbf{Dirigé par :} M. Khalil Ben Anane}
+
+\vfill
+{\large Année universitaire \textbf{2026 / 2027}}
+\end{titlepage}
+
+% ===================== REMERCIEMENTS =====================
+\thispagestyle{empty}
+\section*{\centering Remerciements}
+\addcontentsline{toc}{section}{Remerciements}
+
+Je souhaite exprimer ma sincère gratitude à \textbf{GX GENEX} pour m'avoir offert
+l'opportunité de réaliser mon Projet de Fin d'Année au sein de son équipe.
+
+Je remercie chaleureusement M. \textbf{Khalil Ben Anane} pour son encadrement, ses
+orientations et sa disponibilité tout au long du projet, ainsi que l'ensemble de
+l'équipe de GX GENEX pour leur accueil, leur confiance et les conditions
+favorables qu'ils offrent aux stagiaires au sein de l'entreprise.
+
+\newpage
+
+% ===================== LISTE DES ABRÉVIATIONS =====================
+\section*{\centering Liste des abréviations}
+\addcontentsline{toc}{section}{Liste des abréviations}
+
+\begin{longtable}{>{\bfseries}p{2.6cm}p{12cm}}
+API & Application Programming Interface (interface de programmation d'application) \\
+Angular & Framework TypeScript développé par Google pour les applications web \\
+bcrypt & Algorithme de hachage de données, utilisé pour sécuriser les mots de passe \\
+CORS & Cross-Origin Resource Sharing (partage des ressources entre origines) \\
+Flask & Framework web léger écrit en Python \\
+HTTP & HyperText Transfer Protocol \\
+IA & Intelligence artificielle \\
+JSON & JavaScript Object Notation \\
+JWT & JSON Web Token (jeton d'authentification sans état) \\
+MySQL & Système de gestion de base de données relationnelle open source \\
+OTP & One-Time Password (code à usage unique envoyé par e-mail) \\
+PFA & Projet de Fin d'Année \\
+PyMySQL & Connecteur Python pour MySQL \\
+REST & Representational State Transfer (style d'architecture d'API) \\
+SQL & Structured Query Language \\
+TLS & Transport Layer Security (chiffrement des communications) \\
+UML & Unified Modeling Language \\
+UX & User Experience (expérience utilisateur) \\
+\end{longtable}
+
+\newpage
+
+
+% ---------- Table des matières ----------
+\setcounter{page}{1}
+\tableofcontents
+\listoffigures
+\newpage
+
+% ---------- Corps du rapport ----------
+
+% ==================== INTRODUCTION.TEX ====================
+
+% ===================== INTRODUCTION GÉNÉRALE =====================
+\section*{Introduction générale}
+\addcontentsline{toc}{section}{Introduction générale}
+
+Le développement des technologies numériques a radicalement transformé les
+processus d'apprentissage modernes, en particulier dans le secteur de l'éducation
+en ligne, où les établissements et les apprenants recherchent des solutions flexibles
+pour accéder au savoir à distance. Afin de répondre à cette demande croissante,
+de nombreuses plateformes e-learning ont vu le jour, permettant de suivre des
+formations structurées en dehors du cadre scolaire traditionnel. Ces formations
+sont organisées sous forme de cours numériques, comportant des ressources
+pédagogiques variées (vidéos, supports PDF) qui doivent être présentées de
+manière claire et accessible aux utilisateurs.
+
+La conception et la gestion de ces plateformes représentent cependant un défi
+majeur pour les développeurs : une navigation peu intuitive, une authentification
+non sécurisée ou une structuration désorganisée des contenus peuvent nuire à
+l'expérience d'apprentissage. De telles lacunes provoquent une baisse
+d'engagement des utilisateurs, des difficultés de suivi pédagogique et des
+impacts négatifs sur la qualité de la formation. D'où la nécessité d'une
+plateforme fiable, sécurisée et ergonomique, capable d'organiser efficacement
+les contenus pédagogiques et de garantir une expérience utilisateur fluide.
+
+C'est dans ce contexte que la problématique à laquelle ce projet tente de répondre
+peut être formulée ainsi :
+
+\begin{quote}
+\textit{Comment concevoir une plateforme e-learning permettant de gérer efficacement
+les cours, d'assurer une authentification sécurisée des utilisateurs, et d'évaluer
+les apprenants au moyen de quiz générés et corrigés automatiquement ?}
+\end{quote}
+
+Pour répondre à cette problématique, l'objectif principal du projet est d'offrir une
+solution complète de gestion et de consultation de cours en ligne, nommée
+\textbf{LOGIQA}.
+
+Le présent travail vise à concevoir et implémenter la plateforme LOGIQA, solution
+capable de proposer un catalogue de cours filtrable et recherchable, une
+authentification sécurisée des utilisateurs (administrateurs, enseignants et
+étudiants) fondée sur des jetons JWT et des codes OTP envoyés par e-mail, une
+consultation des contenus pédagogiques organisée par chapitres, ainsi qu'un module
+de quiz générés par intelligence artificielle et corrigés automatiquement.
+
+Ce rapport sera structuré en trois chapitres principaux :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Le premier chapitre présente le contexte général du projet, l'étude de
+        l'existant et l'analyse des besoins du système.
+  \item Le deuxième se concentre sur la conception du système, en détaillant
+        l'architecture générale, les choix technologiques retenus et les modèles UML,
+        incluant les diagrammes de cas d'utilisation, de classes et de séquences.
+  \item Le troisième décrit le développement et l'implémentation de l'application,
+        le fonctionnement concret des principales fonctionnalités — authentification,
+        gestion du catalogue, consultation des cours, quiz et espaces enseignant et
+        administrateur — ainsi que les tests effectués et les résultats obtenus.
+\end{itemize}
+
+\newpage
+
+
+% ==================== CHAPITRE1.TEX ====================
+
+% ===================== CHAPITRE 1 =====================
+\section{Contexte et analyse des besoins}
+
+\subsection*{Introduction}
+Ce chapitre vise à présenter le cadre général du projet de conception d'une
+plateforme e-learning, LOGIQA. Il débutera par le contexte du stage et l'environnement
+professionnel dans lequel le projet a été réalisé, puis une étude de l'existant
+afin d'identifier les limites des solutions actuellement disponibles sur le marché.
+Ensuite, les besoins fonctionnels et non fonctionnels du système seront analysés
+afin de définir les exigences à concevoir et de justifier les choix retenus pour le
+développement de la plateforme LOGIQA.
+
+\subsection{Contexte du projet et présentation du lieu de stage}
+
+GX GENEX, mon entreprise accueillante pour mon stage d'été, qui s'est déroulé
+pendant les mois de juillet et d'août, est une société d'activité informatique.
+C'est dans ce contexte que s'inscrit ce projet : la conception d'une plateforme
+e-learning permettant aux étudiants et enseignants de gérer et de consulter des
+cours en ligne de manière structurée et sécurisée. L'apprentissage à distance
+connaît une croissance importante, portée par le besoin d'accès flexible aux
+contenus pédagogiques, que ce soit pour des formations académiques ou
+professionnelles. La diversité des profils d'utilisateurs (étudiants, enseignants),
+la nécessité d'organiser les contenus par cours et chapitres, ainsi que la
+multiplicité des types de ressources pédagogiques (vidéos, supports PDF) font de
+la conception d'une plateforme claire et ergonomique une étape critique pour
+garantir une expérience d'apprentissage fluide. C'est pour cette raison que ce
+projet s'inscrit comme étant une solution locale, flexible et conviviale pour
+répondre à ces besoins.
+
+\subsection{Étude de l'existant}
+
+Sur le marché, il existe de nombreuses plateformes e-learning, allant des
+solutions généralistes (Moodle, Google Classroom) aux plateformes spécialisées
+(TakiAcademy, Coursera), ainsi que des outils propriétaires développés en
+interne par certains établissements. Certains éditeurs proposent des solutions
+open-source personnalisables, d'autres offrent des services payants plus complets
+avec hébergement inclus. En outre, certains établissements utilisent encore des
+systèmes de gestion de contenu génériques peu adaptés à la pédagogie.
+
+Ces solutions existantes présentent cependant plusieurs limites : beaucoup se
+contentent d'une structuration rigide des cours sans réel accompagnement
+pédagogique, d'autres sont coûteuses et peu personnalisables selon les besoins
+spécifiques d'un établissement. De plus, l'accès à certaines plateformes est
+restreint par des licences payantes et peu adapté à une intégration sur mesure,
+et les interfaces proposées sont parfois peu ergonomiques ou surchargées pour un
+usage simple.
+
+Ces lacunes renforcent l'intérêt de développer une solution adaptable, légère et
+orientée utilisateur.
+
+\subsection{Présentation de la plateforme LOGIQA}
+
+LOGIQA est une plateforme e-learning conçue pour organiser et diffuser des cours
+en ligne de manière structurée. Chaque cours y est décomposé en \textbf{chapitres},
+chaque chapitre regroupant des ressources pédagogiques telles que des vidéos et
+des supports PDF. Les cours sont caractérisés par une catégorie (Programmation,
+Mathématiques, Développement Web, etc.) et un niveau (Débutant, Intermédiaire),
+ce qui permet de les classer et de les rechercher facilement dans le catalogue.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig1-logo.png}
+  \caption{Logo de la plateforme LOGIQA}
+  \label{fig:logo}
+\end{figure}
+
+La plateforme s'articule autour de \textbf{trois profils d'utilisateurs} :
+l'\textbf{administrateur}, qui gère les comptes et supervise la plateforme ;
+l'\textbf{enseignant}, qui crée et gère le contenu pédagogique mis à disposition
+des étudiants ; et l'\textbf{étudiant}, qui consulte le catalogue de cours, y
+accède et passe les quiz associés aux chapitres. Chaque cours comporte des
+métadonnées descriptives (catégorie, niveau, nombre de chapitres) permettant à
+l'étudiant de faire un choix éclairé. L'accès aux fonctionnalités est protégé par
+un système d'authentification sécurisé à deux étapes, fondé sur des jetons JWT et
+un code OTP envoyé par e-mail, garantissant que seuls les utilisateurs identifiés
+peuvent consulter ou gérer les contenus qui leur sont associés.
+
+\subsection{Analyse des besoins}
+
+\subsubsection{Besoins fonctionnels}
+
+Les besoins fonctionnels identifiés pour la plateforme LOGIQA sont les suivants :
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Inscription et authentification sécurisées} : création de compte
+        (administrateur, enseignant, étudiant), connexion en deux étapes
+        (identifiants puis code OTP envoyé par e-mail), réinitialisation du mot de
+        passe par lien temporaire envoyé par e-mail, et déconnexion avec révocation
+        du jeton.
+  \item \textbf{Gestion des comptes par l'administrateur} : consultation de la liste
+        des utilisateurs, activation ou désactivation d'un compte, modification d'un
+        rôle et suppression d'un compte.
+  \item \textbf{Gestion des cours} : création, modification et suppression des cours
+        par l'enseignant, organisation en chapitres, classement par catégorie et
+        niveau, consultation et recherche dans le catalogue.
+  \item \textbf{Diffusion de ressources pédagogiques} : dépôt de vidéos
+        (formats MP4, MKV, WEBM, MOV, AVI) et de documents PDF par l'enseignant,
+        consultation en ligne et téléchargement par l'étudiant.
+  \item \textbf{Création et passage de quiz} : génération automatique de quiz à
+        partir des ressources d'un chapitre grâce à l'intelligence artificielle,
+        passage des quiz par l'étudiant, correction automatique et calcul du score,
+        historique des tentatives.
+  \item \textbf{Tableau de bord administrateur} : statistiques globales (nombre
+        d'utilisateurs, d'enseignants, de cours, de chapitres, de ressources, de
+        quiz et de tentatives) et taux de réussite moyen.
+  \item \textbf{Espace enseignant} : tableau de bord présentant le nombre de cours
+        publiés et le nombre total de chapitres, liste des cours avec possibilité de
+        modification ou de suppression.
+  \item \textbf{Catalogue de cours} : recherche par mot-clé, filtres par catégorie,
+        tri et pagination.
+\end{enumerate}
+
+\subsubsection{Besoins non fonctionnels}
+
+Les besoins non fonctionnels incluent la sécurité (authentification JWT, hachage
+des mots de passe avec bcrypt, limitation du nombre de tentatives de connexion,
+contrôle d'accès basé sur les rôles et révocation des sessions), la performance
+(temps de réponse inférieur à 3 secondes), la compatibilité multiplateforme
+(PC, tablette, smartphone), ainsi qu'une interface ergonomique adoptant un design
+responsive adapté à tous les écrans.
+
+\subsubsection{Évolutions non implémentées}
+
+Les éléments suivants ont été identifiés au cours de l'analyse mais \textbf{ne font
+pas partie de la version réalisée} : l'inscription et la désinscription des
+apprenants à un cours, l'envoi de notifications, le suivi de progression persisté
+par chapitre, la modification du profil depuis l'application, ainsi que la gestion
+des catégories par l'administrateur. Ils sont repris en perspective dans la
+conclusion générale.
+
+\subsection*{Conclusion}
+Ce chapitre a permis de définir le contexte, d'identifier les besoins et de
+présenter les contraintes liées à la conception d'une plateforme e-learning. Il
+constitue le point de départ pour la conception de l'application. Le chapitre
+suivant sera consacré à la conception UML du système, illustrant les interactions,
+les classes et le fonctionnement global de l'application.
+
+\newpage
+
+
+% ==================== CHAPITRE2.TEX ====================
+
+% ===================== CHAPITRE 2 =====================
+\section{Conception et modélisation du système}
+
+\subsection*{Introduction}
+Ce deuxième chapitre est consacré à la conception du système LOGIQA. Il s'appuie
+sur l'analyse des besoins présentée dans le premier chapitre pour définir
+l'architecture et la structure interne de l'application. Ce chapitre décrit les
+différents modèles et diagrammes UML qui permettent de représenter les interactions
+entre les utilisateurs et le système, la manière dont les données sont stockées et
+manipulées, ainsi que les relations entre les composants logiciels. Il présente
+également les choix technologiques retenus pour le développement, afin d'assurer
+une solution sécurisée, fiable et évolutive.
+
+\subsection{Conception UML}
+
+\subsubsection{Diagramme des cas d'utilisation}
+
+La Figure~\ref{fig:cas} représente le diagramme des principaux cas d'utilisation du
+système LOGIQA pour les trois acteurs du système :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item l'\textbf{Administrateur}, qui gère les utilisateurs (activation,
+        désactivation, rôles), supervise les cours, les quiz et les ressources de la
+        plateforme et consulte les statistiques globales ;
+  \item l'\textbf{Enseignant}, qui crée, modifie et supprime ses cours, publie des
+        ressources (vidéos, PDF), génère des quiz avec l'intelligence artificielle et
+        consulte son tableau de bord ;
+  \item l'\textbf{Étudiant}, qui consulte le catalogue, recherche et filtre les cours,
+        accède au contenu des chapitres, télécharge les ressources, passe les quiz et
+        consulte son score ;
+  \item auxquels s'ajoutent des cas d'utilisation communs : créer un compte,
+        s'authentifier (par code OTP), se déconnecter et réinitialiser son mot de passe.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig2-cas-utilisation.png}
+  \caption{Diagramme de cas d'utilisation}
+  \label{fig:cas}
+\end{figure}
+
+\subsubsection{Diagramme de classe}
+
+Le diagramme de classe (Figure~\ref{fig:classes}) représente les entités du système
+et leurs relations, en correspondance directe avec les tables de la base de données :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Utilisateur} regroupe les trois rôles (administrateur, enseignant,
+        étudiant) au moyen d'un attribut \code{role} ; un utilisateur possède des
+        \textbf{Session} (jetons JWT émis, révocables) et, le cas échéant, un
+        \textbf{CodeOTP} pour la connexion à deux étapes ;
+  \item un enseignant crée plusieurs \textbf{Cours}, chacun contenant une collection
+        de \textbf{Chapitre} qui regroupent des \textbf{ChapitreRessource}
+        (vidéos et PDF) ;
+  \item chaque chapitre peut faire l'objet d'un \textbf{Quiz} comportant des
+        \textbf{QuizQuestion} et des \textbf{QuizOption} (dont une seule est marquée
+        correcte) ;
+  \item un étudiant produit des \textbf{QuizTentative} (score, date) associées à des
+        \textbf{QuizReponse}, ce qui permet de conserver l'historique des évaluations
+        et de calculer le taux de réussite.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig3-classes.png}
+  \caption{Diagramme de classe}
+  \label{fig:classes}
+\end{figure}
+
+\subsubsection{Diagrammes de séquence}
+
+Les diagrammes de séquence permettent de représenter la succession chronologique des
+opérations entre des objets pour un scénario précis.
+
+\paragraph{Création de compte}
+La Figure~\ref{fig:seq-inscription} décrit le processus de création d'un nouveau
+compte utilisateur. L'utilisateur saisit ses informations (nom, prénom, e-mail,
+téléphone, rôle, mot de passe) via le formulaire d'inscription. Le système vérifie
+l'unicité de l'e-mail, la validité des champs (mot de passe d'au moins 8 caractères
+contenant une lettre et un chiffre) et applique une limitation de débit
+(5 tentatives maximum par tranche de 10 minutes). En cas de validation réussie, le
+mot de passe est haché avec bcrypt, le compte est enregistré en base de données et
+une confirmation est renvoyée à l'interface.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig4-inscription.png}
+  \caption{Diagramme de séquence — création de compte}
+  \label{fig:seq-inscription}
+\end{figure}
+
+\paragraph{Authentification en deux étapes}
+Le diagramme de la Figure~\ref{fig:seq-connexion} décrit l'authentification de
+l'utilisateur. L'utilisateur saisit d'abord son e-mail et son mot de passe ; le
+système vérifie les identifiants (hachage bcrypt), le statut du compte et applique
+une limitation de débit (5 tentatives par tranche de 5 minutes). Pour un enseignant
+ou un étudiant, un code OTP à six chiffres, valable 15 minutes et limité à
+5 tentatives, est alors envoyé par e-mail. L'utilisateur saisit ce code, le système
+le vérifie puis génère un jeton JWT dont la session est enregistrée en base
+(identifiant unique \code{jti}, hash du jeton, date d'expiration). Les
+administrateurs, eux, reçoivent directement le jeton sans étape OTP. Le jeton est
+ensuite stocké côté client et transmis à chaque requête API par un intercepteur HTTP.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig5-connexion.png}
+  \caption{Diagramme de séquence — authentification en deux étapes}
+  \label{fig:seq-connexion}
+\end{figure}
+
+\paragraph{Publication de ressources par l'enseignant}
+La Figure~\ref{fig:seq-publication} illustre la publication de contenu par un
+enseignant. Ce dernier sélectionne une matière puis un chapitre dans des listes
+déroulantes, renseigne une description et choisit les fichiers à déposer (vidéos et
+PDF). Chaque fichier est envoyé séquentiellement en multipart vers l'endpoint
+\endpoint{POST}{/api/chapitres/:id/upload}, qui valide le type et la taille
+(vidéo ≤ 500 Mo, PDF ≤ 20 Mo), enregistre la ressource en base et stocke le fichier
+sur le disque. Une confirmation et la progression de l'envoi sont renvoyées à
+l'interface, puis le cours devient immédiatement disponible dans le catalogue.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig6-publication.png}
+  \caption{Diagramme de séquence — publication de ressources par l'enseignant}
+  \label{fig:seq-publication}
+\end{figure}
+
+\paragraph{Lecture des cours et des vidéos}
+La Figure~\ref{fig:seq-lecture} représente le mécanisme de consultation des cours
+par un étudiant. Après connexion, il choisit un cours dans le catalogue ; le contenu
+du cours, organisé en chapitres, est chargé depuis l'API. Pour chaque chapitre,
+l'étudiant peut consulter les vidéos pédagogiques en ligne ou afficher et
+télécharger les supports PDF, sans quitter la page.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig7-lecture.png}
+  \caption{Diagramme de séquence — lecture des cours et des vidéos}
+  \label{fig:seq-lecture}
+\end{figure}
+
+\paragraph{Passage d'un quiz}
+Le diagramme de la Figure~\ref{fig:seq-quiz} montre le déroulement du passage d'un
+quiz par un étudiant. L'interface charge le quiz du chapitre via
+\endpoint{GET}{/api/chapitres/:id/quiz} ; les questions sont renvoyées \textbf{sans}
+les réponses correctes. Une fois les réponses soumises
+(\endpoint{POST}{/api/quiz/:id/soumettre}), le système charge les bonnes réponses
+depuis la base, procède à la correction automatique, calcule le score, enregistre la
+tentative et les réponses, puis renvoie le résultat qui est affiché à l'étudiant.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig8-quiz.png}
+  \caption{Diagramme de séquence — passage d'un quiz}
+  \label{fig:seq-quiz}
+\end{figure}
+
+\subsection{Choix technologiques}
+
+Les technologies retenues répondent à des exigences de productivité, d'écosystème
+et de pérennité.
+
+\textbf{Backend.} L'application est développée avec \textbf{Flask}, un framework
+Python léger et flexible. L'accès à la base de données est réalisé en SQL direct
+via les connecteurs \textbf{PyMySQL} et \textbf{mysql-connector-python}, ce qui
+garantit une maîtrise complète des requêtes pour la gestion des utilisateurs, des
+rôles, des cours, des chapitres et des évaluations. La sécurité s'appuie sur les
+bibliothèques \textbf{bcrypt} (hachage des mots de passe) et \textbf{PyJWT}
+(émission et vérification des jetons JWT), tandis que le module \textbf{flask-cors}
+contrôle les origines autorisées. L'envoi des e-mails (codes OTP et liens de
+réinitialisation) utilise la bibliothèque standard \textbf{smtplib}.
+
+\textbf{Frontend.} L'interface est réalisée avec \textbf{Angular} (version 22),
+framework TypeScript moderne permettant de créer des composants réutilisables et
+une navigation fluide. La gestion réactive de l'état (expansion des chapitres,
+alternance vidéos/PDF, progression des envois) s'appuie sur les \textbf{signals}
+d'Angular. La mise en forme est assurée par \textbf{Tailwind CSS} et
+\textbf{Bootstrap Icons}, pour un rendu responsive sur tous les écrans.
+
+\textbf{Base de données.} \textbf{MySQL} est retenu pour sa robustesse et sa capacité
+à gérer efficacement les relations entre utilisateurs, cours, chapitres, ressources
+et quiz.
+
+\textbf{Intelligence artificielle.} La génération des quiz s'appuie sur l'API
+\textbf{Groq} (modèle llama-3.3-70b) avec, en repli, une méthode locale de
+génération par règles fondée sur l'extraction de mots-clés à partir des PDF
+(bibliothèques PyPDF2 et pdfplumber) : la méthode est enregistrée dans la colonne
+\code{methode\_generation} (\code{auto}, \code{openai} ou \code{groq}).
+
+\textbf{Communication.} Le frontend et le backend communiquent par une \textbf{API
+REST} JSON échangeant des requêtes HTTP sécurisées par JWT.
+
+Ce choix technologique assure une architecture moderne, sécurisée et évolutive,
+adaptée aux besoins fonctionnels et non fonctionnels du projet.
+
+\subsection{Conception logicielle}
+
+\subsubsection{Modèle de données}
+
+Le modèle de données, détaillé en Annexe~\ref{annexe:tables}, comprend douze tables :
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt]
+  \item \code{users} (utilisateurs et leurs rôles), \code{sessions} (jetons JWT
+        émis et leur révocation), \code{otp\_codes} (codes OTP et tokens de
+        réinitialisation), \code{login\_attempts}
+        (suivi des tentatives de connexion pour la limitation de débit) ;
+  \item \code{cours} (titre, description, catégorie, niveau, enseignant),
+        \code{chapitres} (numéro, titre, description),
+        \code{chapitre\_ressources} (type vidéo ou PDF, métadonnées et contenu) ;
+  \item \code{quiz}, \code{quiz\_questions}, \code{quiz\_options} (structure des
+        quiz générés), \code{quiz\_attempts} et \code{quiz\_answers} (tentatives et
+        réponses des étudiants).
+\end{itemize}
+
+Un cours est décomposé directement en chapitres ; la structure hiérarchique
+cours-chapitres-ressources suffit à l'organisation du contenu et évite une table de
+sections supplémentaire. La conservation structurée des résultats de quiz (scores et
+réponses) permet un suivi précis des évaluations et la génération fiable des
+statistiques.
+
+\subsubsection{Architecture générale du système}
+
+L'architecture de l'application LOGIQA repose sur une séparation claire entre le
+frontend et le backend. Le frontend, développé avec Angular, gère l'interface
+utilisateur : consultation du catalogue, lecture des cours, dépôt des ressources par
+les enseignants et passage des quiz. Le backend, construit avec Flask, traite les
+requêtes en appliquant les règles métier : gestion des rôles, des cours et des
+ressources, génération et correction des quiz, délivrance et révocation des jetons.
+
+La communication entre les deux parties se fait par des requêtes HTTP de type API
+REST, sécurisées par JWT et restreintes par CORS aux origines autorisées. Lorsqu'un
+enseignant publie une ressource ou qu'un étudiant soumet un quiz, les données sont
+validées côté serveur, persistées dans la base MySQL (les fichiers étant stockés sur
+le disque serveur), puis renvoyées au frontend qui les présente de manière claire et
+interactive. Cette architecture modulaire et sécurisée permet une évolution facile de
+l'application.
+
+\subsubsection{Sécurité et fiabilité}
+
+La sécurité et la fiabilité de l'application reposent sur plusieurs mesures
+combinées :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Authentification} : jetons JWT contenant un identifiant unique
+        (\code{jti}), conservés dans la table \code{sessions} sous forme hachée et
+        révocables à tout moment (déconnexion, réinitialisation du mot de passe).
+  \item \textbf{Mots de passe} : hachage bcrypt, jamais stockés ni transmis en clair,
+        politique de complexité (8 caractères minimum, une lettre et un chiffre).
+  \item \textbf{Codes OTP} : six chiffres, validité de 15 minutes, 5 tentatives
+        maximum ; le lien de réinitialisation est lui aussi stocké haché avec une
+        durée de validité limitée.
+  \item \textbf{Limitation de débit} : 5 tentatives de connexion par e-mail et par
+        tranche de 5 minutes, 5 inscriptions par tranche de 10 minutes,
+        3 demandes de réinitialisation par tranche de 10 minutes.
+  \item \textbf{Contrôle d'accès} : middlewares \code{token\_required},
+        \code{admin\_required} et \code{enseignant\_required} protègent les endpoints
+        selon le rôle, et le CORS n'autorise que l'origine du frontend.
+  \item \textbf{Validation des entrées} : contrôle de la validité de l'e-mail, des
+        longueurs de champs, des extensions et tailles de fichiers, et détection de
+        caractères suspects dans les textes.
+  \item \textbf{Fiabilité} : exceptions capturées, messages d'erreur clairs renvoyés
+        au client et journalisation (\code{logging}) des incidents côté serveur.
+\end{itemize}
+
+\subsection*{Conclusion}
+Ce chapitre a permis de présenter la conception globale de l'application LOGIQA à
+travers les différents diagrammes UML, le choix des technologies et l'architecture
+logicielle retenue. Sur la base de cette conception détaillée, le chapitre suivant
+est consacré à la réalisation et à l'implémentation de l'application, en mettant
+l'accent sur les principales fonctionnalités développées et les aspects techniques de
+mise en œuvre.
+
+\newpage
+
+
+% ==================== CHAPITRE3.TEX ====================
+
+% ===================== CHAPITRE 3 =====================
+\section{Développement et réalisation du système}
+
+\subsection*{Introduction}
+Ce dernier chapitre se concentre sur la réalisation pratique de l'application
+LOGIQA, en traduisant la conception UML et les choix technologiques présentés
+précédemment en fonctionnalités opérationnelles. Il présente chaque fonctionnalité en
+détaillant à la fois l'interface et les traitements côté serveur, ainsi que les
+mécanismes de sécurité mis en œuvre. Il est clôturé par l'évaluation des résultats
+obtenus lors de la phase de tests.
+
+\subsection{Développement et implémentation}
+
+\subsubsection{Création de compte et connexion}
+
+L'interface de création de compte (Figure~\ref{fig:page-inscription}) permet aux
+utilisateurs de s'inscrire sur la plateforme. Le formulaire recueille le nom, le
+prénom, l'adresse e-mail, le téléphone, le rôle (enseignant ou étudiant) et un mot
+de passe. Soumis le formulaire, une requête \endpoint{POST}{/api/register} est
+envoyée au backend, qui vérifie la validité de l'e-mail, l'unicité du compte, la
+politique de mot de passe (8 caractères minimum, une lettre et un chiffre) et la
+limitation de débit. Le mot de passe est alors haché avec bcrypt avant
+l'enregistrement en base de données.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig9-page-inscription.png}
+  \caption{Page de création de compte}
+  \label{fig:page-inscription}
+\end{figure}
+
+La connexion s'effectue en \textbf{deux étapes} (Figure~\ref{fig:page-connexion}).
+L'utilisateur entre son e-mail et son mot de passe ; après vérification des
+identifiants et du statut du compte, le backend génère un code OTP à six chiffres
+valable 15 minutes et l'envoie par e-mail (les administrateurs, eux, sont connectés
+directement). L'utilisateur saisit le code sur la seconde étape
+(\endpoint{POST}{/api/verify-otp}) ; en cas de succès, le backend délivre un jeton
+\textbf{JWT} associé à une session enregistrée en base. Le jeton est stocké côté
+client et ajouté automatiquement à chaque requête par un intercepteur HTTP, ce qui
+permet d'accéder aux fonctionnalités propres au rôle sans se reconnecter. Un
+mécanisme de limitation rejette toute nouvelle tentative après cinq échecs
+consécutifs, et l'interface affiche un message d'erreur explicite en cas de mauvaise
+saisie.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig10-page-connexion.png}
+  \caption{Page de connexion}
+  \label{fig:page-connexion}
+\end{figure}
+
+L'interface de réinitialisation de mot de passe (Figure~\ref{fig:page-reset})
+permet de récupérer l'accès à un compte. L'utilisateur saisit son adresse e-mail et
+clique sur « Envoyer le lien » ; une requête \endpoint{POST}{/api/forgot-password}
+vérifie l'existence du compte, génère un jeton temporaire dont seule la version
+hachée est conservée en base (validité : 15 minutes) et déclenche l'envoi d'un e-mail
+contenant un lien unique. En cliquant sur ce lien, l'utilisateur définit un nouveau
+mot de passe, qui est haché et mis à jour en base ; toutes les sessions existantes
+de l'utilisateur sont alors révoquées pour des raisons de sécurité.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig11-page-reset.png}
+  \caption{Page de réinitialisation de mot de passe}
+  \label{fig:page-reset}
+\end{figure}
+
+\subsubsection{Catalogue et consultation des cours}
+
+La fonctionnalité de catalogue permet à l'étudiant de découvrir et de consulter
+l'ensemble des formations disponibles. Depuis la page d'accueil — une page de
+présentation avec un appel à l'inscription et un accès à la connexion — l'utilisateur
+accède à la page du catalogue (Figure~\ref{fig:catalogue}), protégée par
+authentification, où il retrouve une barre de recherche permettant de trouver un
+cours par titre, catégorie ou description, ainsi que des indicateurs (nombre de cours
+disponibles, nombre de catégories). Un système de filtres par catégorie
+(Programmation, Mathématiques, Développement Web, etc.) et un tri (par date, par
+titre, par nombre de chapitres) permettent d'affiner l'affichage, et une pagination
+structure les résultats. Chaque cours est présenté sous forme de carte affichant son
+image, sa catégorie, son titre, une courte description et le nombre de chapitres.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig12-catalogue.png}
+  \caption{Catalogue des cours}
+  \label{fig:catalogue}
+\end{figure}
+
+Le frontend interroge l'API REST à chaque chargement de page ou changement de filtre
+(\endpoint{GET}{/api/cours}), récupérant dynamiquement la liste des cours
+correspondants et leurs métadonnées, et les affiche sans rechargement complet de la
+page grâce à la réactivité des signals Angular.
+
+\subsubsection{Contenu du cours : chapitres, vidéos et PDF}
+
+Sur la page de détail d'un cours (Figure~\ref{fig:detail-cours}), l'étudiant retrouve
+le contenu pédagogique organisé en chapitres (Figure~\ref{fig:interface-chapitres}).
+Chaque chapitre affiche un résumé du nombre de vidéos et de documents PDF qu'il
+contient, ainsi qu'une barre de progression individuelle.
+
+En cliquant sur un chapitre, celui-ci se déplie et propose un sélecteur permettant de
+basculer entre la liste des vidéos et la liste des documents PDF associés.
+L'étudiant peut alors visionner directement les vidéos du chapitre ou télécharger les
+supports PDF correspondants, sans quitter la page. Côté frontend, cette interface
+exploite les signals d'Angular pour gérer de manière réactive l'état d'expansion de
+chaque chapitre ainsi que le type de ressource affiché ; côté backend, chaque
+chapitre est associé à une liste de fichiers exposés par une API REST dédiée
+(\endpoint{GET}{/api/chapitres/:id/resources}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig13-page-cours.png}
+  \caption{Page de détail d'un cours}
+  \label{fig:detail-cours}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig14-interface-chapitres.png}
+  \caption{Interface chapitres, vidéos et PDF}
+  \label{fig:interface-chapitres}
+\end{figure}
+
+\textbf{Précision sur la progression :} les barres de progression par chapitre sont
+actuellement indicatives et gérées localement par l'interface ; le suivi de
+progression persisté côté serveur n'est pas encore implémenté (cf.~perspectives en
+conclusion).
+
+\subsubsection{Quiz : génération, passage et scores}
+
+Le module de quiz constitue l'un des apports majeurs de la plateforme. Un enseignant
+génère un quiz pour un chapitre depuis la page dédiée
+(\endpoint{POST}{/api/chapitres/:id/quiz/generer}) : le système extrait le texte des
+supports PDF du chapitre, en dégage les mots-clés significatifs (mots vides
+français écartés) puis fait appel à l'API Groq pour produire des questions à choix
+multiples ; à défaut de clé API, une méthode locale « auto » génère les questions par
+règles. La méthode utilisée est conservée en base et un quiz peut être régénéré à
+tout moment (\endpoint{POST}{/api/quiz/:id/regenerer}).
+
+L'étudiant passe le quiz depuis la page du cours : les questions sont chargées sans
+les bonnes réponses, l'interface affiche une barre de progression du questionnaire,
+puis les réponses sont soumises. Le backend corrige automatiquement les réponses,
+calcule le score, enregistre la tentative et le détail des réponses en base, et
+renvoie le résultat affiché à l'étudiant. Chaque tentative étant conservée, la
+plateforme peut calculer le taux de réussite présenté dans le tableau de bord
+administrateur.
+
+\subsubsection{Espace enseignant}
+
+L'espace enseignant regroupe les outils permettant à l'enseignant de gérer ses cours
+et de suivre son activité. Dès sa connexion, il accède à un tableau de bord
+(Figure~\ref{fig:dashboard-enseignant}) présentant deux indicateurs calculés à partir
+de ses cours : le nombre de cours publiés et le nombre total de chapitres. La liste
+« Mes cours » lui permet de consulter, modifier (titre, description, catégorie,
+niveau) ou supprimer chacun de ses cours
+(\endpoint{PUT}{/api/cours/:id}, \endpoint{DELETE}{/api/cours/:id}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig15-dashboard-enseignant.png}
+  \caption{Espace enseignant — tableau de bord}
+  \label{fig:dashboard-enseignant}
+\end{figure}
+
+Depuis ce tableau de bord, l'enseignant accède au formulaire de publication d'un
+nouveau cours (Figure~\ref{fig:formulaire-publication}). Ce formulaire propose de
+sélectionner la matière concernée puis le titre du cours dans des listes déroulantes
+correspondant à la structure de chapitres proposée par la plateforme, de renseigner
+une description, et de déposer les supports pédagogiques : des vidéos aux formats
+MP4 ou MKV (500 Mo maximum) et des documents PDF (20 Mo maximum), via les boutons
+« Parcourir vidéos » et « Parcourir PDF ».
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig16-formulaire-publication.png}
+  \caption{Espace enseignant — publication d'un nouveau cours}
+  \label{fig:formulaire-publication}
+\end{figure}
+
+À la soumission, les fichiers sont envoyés séquentiellement en multipart vers
+\endpoint{POST}{/api/chapitres/:id/upload} — un envoi par fichier garantissant une
+progression fiable et le traitement des grosses vidéos — avec affichage de la
+progression. Le backend valide l'extension et la taille, stocke le fichier dans le
+répertoire \code{uploads/} et enregistre la métadonnée en base
+(table \code{chapitre\_ressources}), associée au formateur connecté. Le contenu est
+alors immédiatement disponible pour les étudiants dans le catalogue.
+
+\subsubsection{Espace administrateur}
+
+L'espace administrateur (route \code{dashboard-admin}, réservée au rôle
+\code{admin}) offre un tableau de bord global compilant dix indicateurs : nombre
+d'utilisateurs, d'étudiants, d'enseignants et d'administrateurs, nombre de cours,
+de chapitres, de ressources et de quiz, nombre de tentatives de quiz ainsi que le
+\textbf{taux de réussite moyen}. L'administrateur peut également gérer les
+comptes (activer, désactiver, changer un rôle, supprimer), ainsi que supprimer des
+quiz, des ressources ou des cours enfreignant les règles de la plateforme.
+
+\subsection{Tests et validation}
+
+La phase de tests a permis de vérifier le bon fonctionnement global de la plateforme
+LOGIQA et de s'assurer de la fiabilité des fonctionnalités développées. Plusieurs
+scénarios ont été testés, couvrant les principaux parcours utilisateurs :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item création d'un compte, connexion en deux étapes (réception et saisie du code
+        OTP), connexion d'un administrateur directe, réinitialisation du mot de passe
+        par lien e-mail ;
+  \item connexion avec un mot de passe erroné à cinq reprises consécutives
+        (vérification de la limitation de débit) ;
+  \item consultation et filtrage du catalogue : recherche par mot-clé, filtres par
+        catégorie, tri et pagination ;
+  \item dépôt de ressources par un enseignant : formats acceptés et refusés,
+        dépassement de taille, progression des envois et disponibilité immédiate du
+        contenu ;
+  \item passage d'un quiz : affichage des questions, soumission, correction
+        automatique, score et enregistrement de la tentative ; régénération d'un quiz
+        par l'enseignant ;
+  \item espace administrateur : statistiques globales, changement de rôle et
+        désactivation d'un compte.
+\end{itemize}
+
+Les résultats obtenus ont montré que les différentes fonctionnalités se comportaient
+conformément aux spécifications définies, avec une bonne réactivité de l'interface
+grâce à l'utilisation des signals Angular pour la gestion de l'état.
+
+Des tests ont également été réalisés en collaboration avec mon encadrant au sein de
+GX GENEX, ce qui a permis de valider le bon déroulement des principaux scénarios
+d'utilisation et la cohérence des résultats obtenus. Ces essais ont confirmé la
+stabilité de l'application, la pertinence de l'organisation des contenus
+pédagogiques et la conformité de la solution par rapport aux objectifs fixés. Cette
+phase de validation a permis de confirmer que le système répond aux besoins
+fonctionnels identifiés et peut être utilisé de manière fiable par des enseignants et
+des étudiants.
+
+\subsection*{Conclusion}
+Ce chapitre a présenté le développement et l'implémentation de la plateforme
+LOGIQA, en traduisant la conception UML et les choix technologiques en
+fonctionnalités concrètes et opérationnelles. Chaque fonctionnalité a été décrite
+avec son fonctionnement côté frontend et backend. Les tests effectués ont confirmé la
+fiabilité, la sécurité et la cohérence du système, tout en garantissant une
+expérience utilisateur intuitive pour les enseignants comme pour les étudiants.
+
+\newpage
+
+
+% ==================== CONCLUSION.TEX ====================
+
+% ===================== CONCLUSION GÉNÉRALE =====================
+\section*{Conclusion générale}
+\addcontentsline{toc}{section}{Conclusion générale}
+
+Ce projet de fin d'année a permis de concevoir et de réaliser une application web
+dédiée à la gestion et à la consultation de formations en ligne, répondant aux
+besoins actuels des établissements et des apprenants en matière d'apprentissage à
+distance. L'objectif principal était de proposer une solution complète, sécurisée et
+ergonomique permettant à des enseignants de créer et structurer des cours, et à des
+étudiants de les consulter et de s'évaluer par des quiz.
+
+Tout au long de ce travail, une analyse du contexte et des besoins a été menée afin
+de comprendre les attentes des différents profils d'utilisateurs (administrateurs,
+enseignants, étudiants) et les contraintes propres aux plateformes e-learning. Cette
+analyse a conduit à la mise en place d'une architecture moderne reposant sur un
+backend développé avec Flask et MySQL — chargé de la gestion des utilisateurs, des
+cours et des quiz — et un frontend en Angular, offrant une interface intuitive pour
+la consultation du catalogue, la publication des cours et le passage des évaluations.
+
+La solution développée, nommée \textbf{LOGIQA}, permet de gérer :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item l'inscription et l'authentification sécurisée en deux étapes (JWT + code OTP
+        par e-mail), avec réinitialisation de mot de passe et limitation des
+        tentatives ;
+  \item la création, la modification et la suppression de cours structurés en
+        chapitres, classés par catégorie et niveau ;
+  \item le dépôt et la consultation de ressources pédagogiques (vidéos et PDF) ;
+  \item la génération de quiz par intelligence artificielle, leur passage, la
+        correction automatique et le calcul des scores ;
+  \item les espaces dédiés à l'enseignant (tableau de bord, publication) et à
+        l'administrateur (statistiques globales, gestion des comptes).
+\end{itemize}
+
+Ce projet a ainsi permis de mettre en pratique mes connaissances acquises en
+développement web, en conception d'API REST, en modélisation de données et en
+intégration frontend/backend, tout en répondant à une problématique concrète du
+domaine de l'éducation numérique.
+
+En perspective, plusieurs améliorations peuvent être envisagées afin de combler les
+écarts identifiés avec l'analyse initiale et d'enrichir la plateforme :
+
+\begin{enumerate}[leftmargin=2em]
+  \item le \textbf{suivi de progression persisté} par chapitre, avec des barres de
+        progression réellement enregistrées en base pour chaque étudiant ;
+  \item l'\textbf{inscription et la désinscription des apprenants aux cours}, avec un
+        suivi du nombre d'inscrits et l'affichage des étudiants à l'enseignant ;
+  \item l'\textbf{envoi de notifications} lors de la publication d'un nouveau cours,
+        d'une nouvelle ressource ou d'un nouveau quiz ;
+  \item la \textbf{modification du profil} depuis l'espace personnel de
+        l'utilisateur ;
+  \item un \textbf{tableau de bord apprenant} listant ses cours et ses résultats ;
+  \item la \textbf{gestion des catégories} par l'administrateur et l'ajout de types
+        de ressources supplémentaires (images, exercices) ;
+  \item l'ajout de métadonnées enrichies aux cartes du catalogue (nom de
+        l'enseignant, durée, note moyenne et avis des apprenants) ;
+  \item le \textbf{déploiement de l'application dans un environnement de production}
+        (hébergement, nom de domaine, configuration SMTP), afin de répondre aux
+        exigences de disponibilité 24 heures sur 24 et de temps de réponse.
+\end{enumerate}
+
+Ces évolutions permettraient de renforcer davantage la valeur et l'utilité de la
+solution proposée.
+
+\newpage
+
+
+% ---------- Annexes et bibliographie ----------
+
+% ==================== ANNEXES.TEX ====================
+
+% ===================== ANNEXES =====================
+\appendix
+\section{Structure de la base de données}
+\label{annexe:tables}
+
+La base de données MySQL de la plateforme LOGIQA est composée de douze tables :
+
+\begin{longtable}{>{\bfseries}p{3.4cm}p{11.2cm}}
+\toprule
+Table & Rôle \\
+\midrule
+\endfirsthead
+\toprule
+Table & Rôle \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{users} & Informations des utilisateurs (nom, prénom, e-mail, téléphone, mot de passe haché, rôle \code{admin}/\code{etudiant}/\code{enseignant}, statut actif/inactif, dates de création et de dernière connexion). \\
+\code{sessions} & Jetons JWT émis (identifiant unique \code{jti}, hash du jeton, expiration, indicateur de révocation) : permet la déconnexion et la révocation après réinitialisation du mot de passe. \\
+\code{otp\_codes} & Codes OTP à six chiffres (expiration, nombre de tentatives) et jetons de réinitialisation de mot de passe. \\
+\code{login\_attempts} & Journal des tentatives de connexion et des demandes de réinitialisation, servant à la limitation de débit (rate limiting). \\
+\code{cours} & Cours (titre, description, catégorie, niveau, enseignant créateur, date de création). \\
+\code{chapitres} & Chapitres d'un cours (numéro, titre, description). \\
+\code{chapitre\_ressources} & Ressources pédagogiques : type \code{video} ou \code{pdf}, nom d'origine et nom stocké du fichier, taille, type MIME, enseignant déposant. \\
+\code{quiz} & Quiz rattachés à un chapitre (titre, description, nombre de questions, méthode de génération \code{auto}/\code{openai}/\code{groq}, créateur). \\
+\code{quiz\_questions} & Questions d'un quiz (texte, ordre d'affichage). \\
+\code{quiz\_options} & Options de chaque question, dont une seule marquée \code{est\_correcte}. \\
+\code{quiz\_attempts} & Tentatives de passage d'un quiz (étudiant, score, nombre de questions, date de complétion) — base du calcul du taux de réussite. \\
+\code{quiz\_answers} & Réponses détaillées d'une tentative (question et option choisie). \\
+\end{longtable}
+
+\section{Principales routes de l'API}
+\label{annexe:api}
+
+L'API REST JSON exposée par le backend Flask compte 37 routes ; les principales sont
+listées ci-dessous (« Public » : sans jeton ; « Connecté » : jeton JWT valide ;
+« Admin » / « Enseignant » : rôle requis).
+
+\begin{longtable}{p{1.5cm}p{5.6cm}p{2cm}p{5.2cm}}
+\toprule
+Méthode & Route & Accès & Description \\
+\midrule
+\endfirsthead
+\toprule
+Méthode & Route & Accès & Description \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{l}{\emph{Authentification}} \\
+POST & \code{/api/register} & Public & Création d'un compte (validation, hachage bcrypt, limitation de débit). \\
+POST & \code{/api/login} & Public & Vérification des identifiants ; émission d'un code OTP par e-mail (JWT direct pour l'admin). \\
+POST & \code{/api/verify-otp} & Public & Vérification du code OTP et délivrance du jeton JWT. \\
+POST & \code{/api/resend-email} & Public & Renvoi du code OTP ou du lien de réinitialisation. \\
+POST & \code{/api/forgot-password} & Public & Envoi d'un lien de réinitialisation (jeton haché, 15 minutes). \\
+POST & \code{/api/reset-password} & Public & Mise à jour du mot de passe et révocation des sessions. \\
+POST & \code{/api/logout} & Connecté & Révocation du jeton courant. \\
+GET & \code{/api/me} & Connecté & Profil de l'utilisateur connecté. \\
+\midrule
+\multicolumn{4}{l}{\emph{Cours et chapitres}} \\
+GET & \code{/api/cours} & Connecté & Liste des cours (filtres \code{search}, \code{categorie}, pagination, tri). \\
+GET & \code{/api/cours/:id} & Connecté & Détail d'un cours et de ses chapitres. \\
+POST & \code{/api/cours} & Enseignant & Création d'un cours. \\
+PUT & \code{/api/cours/:id} & Enseignant & Modification d'un cours. \\
+DELETE & \code{/api/cours/:id} & Enseignant & Suppression d'un cours. \\
+GET & \code{/api/enseignant/cours} & Enseignant & Cours de l'enseignant connecté (« Mes cours »). \\
+POST & \code{/api/chapitres/:id/upload} & Enseignant & Dépôt d'une ressource (vidéo ou PDF) en multipart. \\
+GET & \code{/api/chapitres/:id/resources} & Connecté & Ressources (vidéos, PDF) d'un chapitre. \\
+DELETE & \code{/api/chapitres/:id/resources/:type/:index} & Enseignant & Suppression d'une ressource. \\
+GET & \code{/api/ressources/:id/download} & Connecté & Téléchargement d'une ressource. \\
+\midrule
+\multicolumn{4}{l}{\emph{Quiz}} \\
+POST & \code{/api/chapitres/:id/quiz/generer} & Enseignant & Génération d'un quiz par IA (Groq) ou par règles locales. \\
+GET & \code{/api/chapitres/:id/quiz} & Connecté & Quiz d'un chapitre (questions sans les bonnes réponses). \\
+GET & \code{/api/quiz/:id} & Connecté & Détail d'un quiz. \\
+POST & \code{/api/quiz/:id/regenerer} & Enseignant & Régénération des questions d'un quiz. \\
+POST & \code{/api/quiz/:id/soumettre} & Connecté & Soumission, correction automatique et calcul du score. \\
+GET & \code{/api/quiz/:id/resultat} & Connecté & Résultat d'une tentative. \\
+\midrule
+\multicolumn{4}{l}{\emph{Administration}} \\
+GET & \code{/api/admin/stats} & Admin & Statistiques globales (10 indicateurs, taux de réussite). \\
+GET & \code{/api/admin/users} & Admin & Liste des utilisateurs (filtres rôle/statut/recherche). \\
+PUT & \code{/api/admin/users/:id/status} & Admin & Activation / désactivation d'un compte. \\
+PUT & \code{/api/admin/users/:id/role} & Admin & Changement de rôle. \\
+DELETE & \code{/api/admin/users/:id} & Admin & Suppression d'un compte. \\
+GET & \code{/api/admin/quiz} & Admin & Liste des quiz (filtres, pagination). \\
+DELETE & \code{/api/admin/quiz/:id} & Admin & Suppression d'un quiz. \\
+GET & \code{/api/admin/ressources} & Admin & Liste des ressources. \\
+DELETE & \code{/api/admin/ressources/:id} & Admin & Suppression d'une ressource. \\
+GET & \code{/api/admin/cours} & Admin & Liste de tous les cours. \\
+POST & \code{/api/admin/cours} & Admin & Création d'un cours. \\
+DELETE & \code{/api/admin/cours/:id} & Admin & Suppression d'un cours. \\
+\end{longtable}
+
+\section{Stack technique et configuration}
+\label{annexe:stack}
+
+\begin{longtable}{p{4.2cm}p{10.5cm}}
+\toprule
+Composant & Éléments retenus \\
+\midrule
+\endfirsthead
+\toprule
+Composant & Éléments retenus \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Backend & Python, Flask 3, PyMySQL et mysql-connector-python (SQL direct), bcrypt, PyJWT, flask-cors, python-dotenv, smtplib (e-mails), PyPDF2 et pdfplumber (extraction de texte). \\
+Frontend & Angular 22 (TypeScript), signals pour l'état réactif, Tailwind CSS 4, Bootstrap Icons, routeur Angular et intercepteur HTTP (JWT). \\
+Base de données & MySQL (utf8mb4, base \code{logiqa}, initialisation et compte administrateur initialisés par \code{init\_db.py}). \\
+Intelligence artificielle & API Groq (modèle \code{llama-3.3-70b-versatile}) avec méthode locale « auto » en repli ; clés configurées dans le fichier \code{.env}. \\
+Communication & API REST JSON (JWT en-tête \code{Authorization}), CORS restreint à \code{http://localhost:4200}. \\
+Environnement de développement & Frontend sur \code{localhost:4200}, backend sur \code{localhost:3000}, fichiers de cours dans \code{uploads/}, vidéos et PDF statiques dans \code{frontend/public/}. \\
+\end{longtable}
+
+\newpage
+
+
+% ==================== BIBLIOGRAPHIE.TEX ====================
+
+% ===================== BIBLIOGRAPHIE =====================
+\section*{Bibliographie}
+\addcontentsline{toc}{section}{Bibliographie}
+
+\begin{thebibliography}{99}
+
+\bibitem{angular}
+Angular Documentation, «~Angular~», 2025.
+\url{https://angular.dev/}
+
+\bibitem{signals}
+Angular Team, «~Signals~», Guide officiel Angular, 2025.
+\url{https://angular.dev/guide/signals}
+
+\bibitem{flask}
+Flask Documentation, «~Flask~», Pallets Projects.
+\url{https://flask.palletsprojects.com/}
+
+\bibitem{mysql}
+MySQL Reference Manuals, «~MySQL~», Oracle Corporation.
+\url{https://dev.mysql.com/doc/}
+
+\bibitem{pymysql}
+PyMySQL Documentation, «~PyMySQL~».
+\url{https://pymysql.readthedocs.io/}
+
+\bibitem{jwt}
+jwt.io, «~Introduction to JWT~», Auth0.
+\url{https://jwt.io/introduction}
+
+\bibitem{owasp}
+OWASP, «~API Security Top 10~».
+\url{https://owasp.org/www-project-api-security/}
+
+\bibitem{rest}
+R. T. Fielding, «~Architectural Styles and the Design of Network-based Software
+Architectures~», thèse de doctorat, University of California, Irvine, 2000.
+
+\bibitem{uml}
+Object Management Group, «~Unified Modeling Language (UML)~».
+\url{https://www.uml.org/}
+
+\bibitem{tailwind}
+Tailwind CSS Documentation.
+\url{https://tailwindcss.com/docs}
+
+\bibitem{groq}
+Groq API Documentation, «~Groq Cloud~».
+\url{https://console.groq.com/docs}
+
+\bibitem{bcrypt}
+Provos, N. et Mazières, D., «~A Future-Adaptable Password Scheme~», USENIX
+Annual Technical Conference, 1999.
+
+\end{thebibliography}
+
+
+\end{document}

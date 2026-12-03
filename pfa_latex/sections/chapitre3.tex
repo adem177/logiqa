@@ -1,0 +1,243 @@
+% ===================== CHAPITRE 3 =====================
+\section{Développement et réalisation du système}
+
+\subsection*{Introduction}
+Ce dernier chapitre se concentre sur la réalisation pratique de l'application
+LOGIQA, en traduisant la conception UML et les choix technologiques présentés
+précédemment en fonctionnalités opérationnelles. Il présente chaque fonctionnalité en
+détaillant à la fois l'interface et les traitements côté serveur, ainsi que les
+mécanismes de sécurité mis en œuvre. Il est clôturé par l'évaluation des résultats
+obtenus lors de la phase de tests.
+
+\subsection{Développement et implémentation}
+
+\subsubsection{Création de compte et connexion}
+
+L'interface de création de compte (Figure~\ref{fig:page-inscription}) permet aux
+utilisateurs de s'inscrire sur la plateforme. Le formulaire recueille le nom, le
+prénom, l'adresse e-mail, le téléphone, le rôle (enseignant ou étudiant) et un mot
+de passe. Soumis le formulaire, une requête \endpoint{POST}{/api/register} est
+envoyée au backend, qui vérifie la validité de l'e-mail, l'unicité du compte, la
+politique de mot de passe (8 caractères minimum, une lettre et un chiffre) et la
+limitation de débit. Le mot de passe est alors haché avec bcrypt avant
+l'enregistrement en base de données.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig9-page-inscription.png}
+  \caption{Page de création de compte}
+  \label{fig:page-inscription}
+\end{figure}
+
+La connexion s'effectue en \textbf{deux étapes} (Figure~\ref{fig:page-connexion}).
+L'utilisateur entre son e-mail et son mot de passe ; après vérification des
+identifiants et du statut du compte, le backend génère un code OTP à six chiffres
+valable 15 minutes et l'envoie par e-mail (les administrateurs, eux, sont connectés
+directement). L'utilisateur saisit le code sur la seconde étape
+(\endpoint{POST}{/api/verify-otp}) ; en cas de succès, le backend délivre un jeton
+\textbf{JWT} associé à une session enregistrée en base. Le jeton est stocké côté
+client et ajouté automatiquement à chaque requête par un intercepteur HTTP, ce qui
+permet d'accéder aux fonctionnalités propres au rôle sans se reconnecter. Un
+mécanisme de limitation rejette toute nouvelle tentative après cinq échecs
+consécutifs, et l'interface affiche un message d'erreur explicite en cas de mauvaise
+saisie.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig10-page-connexion.png}
+  \caption{Page de connexion}
+  \label{fig:page-connexion}
+\end{figure}
+
+L'interface de réinitialisation de mot de passe (Figure~\ref{fig:page-reset})
+permet de récupérer l'accès à un compte. L'utilisateur saisit son adresse e-mail et
+clique sur « Envoyer le lien » ; une requête \endpoint{POST}{/api/forgot-password}
+vérifie l'existence du compte, génère un jeton temporaire dont seule la version
+hachée est conservée en base (validité : 15 minutes) et déclenche l'envoi d'un e-mail
+contenant un lien unique. En cliquant sur ce lien, l'utilisateur définit un nouveau
+mot de passe, qui est haché et mis à jour en base ; toutes les sessions existantes
+de l'utilisateur sont alors révoquées pour des raisons de sécurité.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig11-page-reset.png}
+  \caption{Page de réinitialisation de mot de passe}
+  \label{fig:page-reset}
+\end{figure}
+
+\subsubsection{Catalogue et consultation des cours}
+
+La fonctionnalité de catalogue permet à l'étudiant de découvrir et de consulter
+l'ensemble des formations disponibles. Depuis la page d'accueil — une page de
+présentation avec un appel à l'inscription et un accès à la connexion — l'utilisateur
+accède à la page du catalogue (Figure~\ref{fig:catalogue}), protégée par
+authentification, où il retrouve une barre de recherche permettant de trouver un
+cours par titre, catégorie ou description, ainsi que des indicateurs (nombre de cours
+disponibles, nombre de catégories). Un système de filtres par catégorie
+(Programmation, Mathématiques, Développement Web, etc.) et un tri (par date, par
+titre, par nombre de chapitres) permettent d'affiner l'affichage, et une pagination
+structure les résultats. Chaque cours est présenté sous forme de carte affichant son
+image, sa catégorie, son titre, une courte description et le nombre de chapitres.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig12-catalogue.png}
+  \caption{Catalogue des cours}
+  \label{fig:catalogue}
+\end{figure}
+
+Le frontend interroge l'API REST à chaque chargement de page ou changement de filtre
+(\endpoint{GET}{/api/cours}), récupérant dynamiquement la liste des cours
+correspondants et leurs métadonnées, et les affiche sans rechargement complet de la
+page grâce à la réactivité des signals Angular.
+
+\subsubsection{Contenu du cours : chapitres, vidéos et PDF}
+
+Sur la page de détail d'un cours (Figure~\ref{fig:detail-cours}), l'étudiant retrouve
+le contenu pédagogique organisé en chapitres (Figure~\ref{fig:interface-chapitres}).
+Chaque chapitre affiche un résumé du nombre de vidéos et de documents PDF qu'il
+contient, ainsi qu'une barre de progression individuelle.
+
+En cliquant sur un chapitre, celui-ci se déplie et propose un sélecteur permettant de
+basculer entre la liste des vidéos et la liste des documents PDF associés.
+L'étudiant peut alors visionner directement les vidéos du chapitre ou télécharger les
+supports PDF correspondants, sans quitter la page. Côté frontend, cette interface
+exploite les signals d'Angular pour gérer de manière réactive l'état d'expansion de
+chaque chapitre ainsi que le type de ressource affiché ; côté backend, chaque
+chapitre est associé à une liste de fichiers exposés par une API REST dédiée
+(\endpoint{GET}{/api/chapitres/:id/resources}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig13-page-cours.png}
+  \caption{Page de détail d'un cours}
+  \label{fig:detail-cours}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig14-interface-chapitres.png}
+  \caption{Interface chapitres, vidéos et PDF}
+  \label{fig:interface-chapitres}
+\end{figure}
+
+\textbf{Précision sur la progression :} les barres de progression par chapitre sont
+actuellement indicatives et gérées localement par l'interface ; le suivi de
+progression persisté côté serveur n'est pas encore implémenté (cf.~perspectives en
+conclusion).
+
+\subsubsection{Quiz : génération, passage et scores}
+
+Le module de quiz constitue l'un des apports majeurs de la plateforme. Un enseignant
+génère un quiz pour un chapitre depuis la page dédiée
+(\endpoint{POST}{/api/chapitres/:id/quiz/generer}) : le système extrait le texte des
+supports PDF du chapitre, en dégage les mots-clés significatifs (mots vides
+français écartés) puis fait appel à l'API Groq pour produire des questions à choix
+multiples ; à défaut de clé API, une méthode locale « auto » génère les questions par
+règles. La méthode utilisée est conservée en base et un quiz peut être régénéré à
+tout moment (\endpoint{POST}{/api/quiz/:id/regenerer}).
+
+L'étudiant passe le quiz depuis la page du cours : les questions sont chargées sans
+les bonnes réponses, l'interface affiche une barre de progression du questionnaire,
+puis les réponses sont soumises. Le backend corrige automatiquement les réponses,
+calcule le score, enregistre la tentative et le détail des réponses en base, et
+renvoie le résultat affiché à l'étudiant. Chaque tentative étant conservée, la
+plateforme peut calculer le taux de réussite présenté dans le tableau de bord
+administrateur.
+
+\subsubsection{Espace enseignant}
+
+L'espace enseignant regroupe les outils permettant à l'enseignant de gérer ses cours
+et de suivre son activité. Dès sa connexion, il accède à un tableau de bord
+(Figure~\ref{fig:dashboard-enseignant}) présentant deux indicateurs calculés à partir
+de ses cours : le nombre de cours publiés et le nombre total de chapitres. La liste
+« Mes cours » lui permet de consulter, modifier (titre, description, catégorie,
+niveau) ou supprimer chacun de ses cours
+(\endpoint{PUT}{/api/cours/:id}, \endpoint{DELETE}{/api/cours/:id}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig15-dashboard-enseignant.png}
+  \caption{Espace enseignant — tableau de bord}
+  \label{fig:dashboard-enseignant}
+\end{figure}
+
+Depuis ce tableau de bord, l'enseignant accède au formulaire de publication d'un
+nouveau cours (Figure~\ref{fig:formulaire-publication}). Ce formulaire propose de
+sélectionner la matière concernée puis le titre du cours dans des listes déroulantes
+correspondant à la structure de chapitres proposée par la plateforme, de renseigner
+une description, et de déposer les supports pédagogiques : des vidéos aux formats
+MP4 ou MKV (500 Mo maximum) et des documents PDF (20 Mo maximum), via les boutons
+« Parcourir vidéos » et « Parcourir PDF ».
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig16-formulaire-publication.png}
+  \caption{Espace enseignant — publication d'un nouveau cours}
+  \label{fig:formulaire-publication}
+\end{figure}
+
+À la soumission, les fichiers sont envoyés séquentiellement en multipart vers
+\endpoint{POST}{/api/chapitres/:id/upload} — un envoi par fichier garantissant une
+progression fiable et le traitement des grosses vidéos — avec affichage de la
+progression. Le backend valide l'extension et la taille, stocke le fichier dans le
+répertoire \code{uploads/} et enregistre la métadonnée en base
+(table \code{chapitre\_ressources}), associée au formateur connecté. Le contenu est
+alors immédiatement disponible pour les étudiants dans le catalogue.
+
+\subsubsection{Espace administrateur}
+
+L'espace administrateur (route \code{dashboard-admin}, réservée au rôle
+\code{admin}) offre un tableau de bord global compilant dix indicateurs : nombre
+d'utilisateurs, d'étudiants, d'enseignants et d'administrateurs, nombre de cours,
+de chapitres, de ressources et de quiz, nombre de tentatives de quiz ainsi que le
+\textbf{taux de réussite moyen}. L'administrateur peut également gérer les
+comptes (activer, désactiver, changer un rôle, supprimer), ainsi que supprimer des
+quiz, des ressources ou des cours enfreignant les règles de la plateforme.
+
+\subsection{Tests et validation}
+
+La phase de tests a permis de vérifier le bon fonctionnement global de la plateforme
+LOGIQA et de s'assurer de la fiabilité des fonctionnalités développées. Plusieurs
+scénarios ont été testés, couvrant les principaux parcours utilisateurs :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item création d'un compte, connexion en deux étapes (réception et saisie du code
+        OTP), connexion d'un administrateur directe, réinitialisation du mot de passe
+        par lien e-mail ;
+  \item connexion avec un mot de passe erroné à cinq reprises consécutives
+        (vérification de la limitation de débit) ;
+  \item consultation et filtrage du catalogue : recherche par mot-clé, filtres par
+        catégorie, tri et pagination ;
+  \item dépôt de ressources par un enseignant : formats acceptés et refusés,
+        dépassement de taille, progression des envois et disponibilité immédiate du
+        contenu ;
+  \item passage d'un quiz : affichage des questions, soumission, correction
+        automatique, score et enregistrement de la tentative ; régénération d'un quiz
+        par l'enseignant ;
+  \item espace administrateur : statistiques globales, changement de rôle et
+        désactivation d'un compte.
+\end{itemize}
+
+Les résultats obtenus ont montré que les différentes fonctionnalités se comportaient
+conformément aux spécifications définies, avec une bonne réactivité de l'interface
+grâce à l'utilisation des signals Angular pour la gestion de l'état.
+
+Des tests ont également été réalisés en collaboration avec mon encadrant au sein de
+GX GENEX, ce qui a permis de valider le bon déroulement des principaux scénarios
+d'utilisation et la cohérence des résultats obtenus. Ces essais ont confirmé la
+stabilité de l'application, la pertinence de l'organisation des contenus
+pédagogiques et la conformité de la solution par rapport aux objectifs fixés. Cette
+phase de validation a permis de confirmer que le système répond aux besoins
+fonctionnels identifiés et peut être utilisé de manière fiable par des enseignants et
+des étudiants.
+
+\subsection*{Conclusion}
+Ce chapitre a présenté le développement et l'implémentation de la plateforme
+LOGIQA, en traduisant la conception UML et les choix technologiques en
+fonctionnalités concrètes et opérationnelles. Chaque fonctionnalité a été décrite
+avec son fonctionnement côté frontend et backend. Les tests effectués ont confirmé la
+fiabilité, la sécurité et la cohérence du système, tout en garantissant une
+expérience utilisateur intuitive pour les enseignants comme pour les étudiants.
+
+\newpage

@@ -1,0 +1,75 @@
+% =====================================================================
+%  LOGIQA — Rapport du Projet de Fin d'Année (version corrigée)
+%  Compilation : pdflatex main.tex  (2 passes minimum)
+%  Ou : Overleaf → Compiler (pdfLaTeX)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Encodage et langue ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french,shorthands=off]{babel}
+\usepackage{lmodern}
+
+% ---------- Mise en page ----------
+\usepackage[margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+% ---------- Couleurs du document ----------
+\definecolor{bleu}{HTML}{1F3864}
+\definecolor{indigo}{HTML}{6366F1}
+\definecolor{grisf}{HTML}{555555}
+
+% ---------- En-têtes / pieds de page ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{grisf}{LOGIQA — Rapport de PFA}}
+\fancyhead[R]{\small\textcolor{grisf}{\nouppercase{\leftmark}}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Liens hypertextes ----------
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=indigo,
+  citecolor=bleu,
+  pdftitle={LOGIQA — Rapport du Projet de Fin d'Année},
+  pdfauthor={Adem Dridi}
+}
+
+% ---------- Commandes utiles ----------
+\newcommand{\code}[1]{\texttt{\textcolor{black}{#1}}}
+\newcommand{\endpoint}[2]{\texttt{#1} \textcolor{grisf}{#2}}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+% ---------- Pages de garde et liminaires ----------
+\input{sections/front}
+
+% ---------- Table des matières ----------
+\setcounter{page}{1}
+\tableofcontents
+\listoffigures
+\newpage
+
+% ---------- Corps du rapport ----------
+\input{sections/introduction}
+\input{sections/chapitre1}
+\input{sections/chapitre2}
+\input{sections/chapitre3}
+\input{sections/conclusion}
+
+% ---------- Annexes et bibliographie ----------
+\input{sections/annexes}
+\input{sections/bibliographie}
+
+\end{document}

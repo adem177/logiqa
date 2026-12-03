@@ -1,0 +1,273 @@
+% ===================== CHAPITRE 2 =====================
+\section{Conception et modélisation du système}
+
+\subsection*{Introduction}
+Ce deuxième chapitre est consacré à la conception du système LOGIQA. Il s'appuie
+sur l'analyse des besoins présentée dans le premier chapitre pour définir
+l'architecture et la structure interne de l'application. Ce chapitre décrit les
+différents modèles et diagrammes UML qui permettent de représenter les interactions
+entre les utilisateurs et le système, la manière dont les données sont stockées et
+manipulées, ainsi que les relations entre les composants logiciels. Il présente
+également les choix technologiques retenus pour le développement, afin d'assurer
+une solution sécurisée, fiable et évolutive.
+
+\subsection{Conception UML}
+
+\subsubsection{Diagramme des cas d'utilisation}
+
+La Figure~\ref{fig:cas} représente le diagramme des principaux cas d'utilisation du
+système LOGIQA pour les trois acteurs du système :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item l'\textbf{Administrateur}, qui gère les utilisateurs (activation,
+        désactivation, rôles), supervise les cours, les quiz et les ressources de la
+        plateforme et consulte les statistiques globales ;
+  \item l'\textbf{Enseignant}, qui crée, modifie et supprime ses cours, publie des
+        ressources (vidéos, PDF), génère des quiz avec l'intelligence artificielle et
+        consulte son tableau de bord ;
+  \item l'\textbf{Étudiant}, qui consulte le catalogue, recherche et filtre les cours,
+        accède au contenu des chapitres, télécharge les ressources, passe les quiz et
+        consulte son score ;
+  \item auxquels s'ajoutent des cas d'utilisation communs : créer un compte,
+        s'authentifier (par code OTP), se déconnecter et réinitialiser son mot de passe.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig2-cas-utilisation.png}
+  \caption{Diagramme de cas d'utilisation}
+  \label{fig:cas}
+\end{figure}
+
+\subsubsection{Diagramme de classe}
+
+Le diagramme de classe (Figure~\ref{fig:classes}) représente les entités du système
+et leurs relations, en correspondance directe avec les tables de la base de données :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Utilisateur} regroupe les trois rôles (administrateur, enseignant,
+        étudiant) au moyen d'un attribut \code{role} ; un utilisateur possède des
+        \textbf{Session} (jetons JWT émis, révocables) et, le cas échéant, un
+        \textbf{CodeOTP} pour la connexion à deux étapes ;
+  \item un enseignant crée plusieurs \textbf{Cours}, chacun contenant une collection
+        de \textbf{Chapitre} qui regroupent des \textbf{ChapitreRessource}
+        (vidéos et PDF) ;
+  \item chaque chapitre peut faire l'objet d'un \textbf{Quiz} comportant des
+        \textbf{QuizQuestion} et des \textbf{QuizOption} (dont une seule est marquée
+        correcte) ;
+  \item un étudiant produit des \textbf{QuizTentative} (score, date) associées à des
+        \textbf{QuizReponse}, ce qui permet de conserver l'historique des évaluations
+        et de calculer le taux de réussite.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig3-classes.png}
+  \caption{Diagramme de classe}
+  \label{fig:classes}
+\end{figure}
+
+\subsubsection{Diagrammes de séquence}
+
+Les diagrammes de séquence permettent de représenter la succession chronologique des
+opérations entre des objets pour un scénario précis.
+
+\paragraph{Création de compte}
+La Figure~\ref{fig:seq-inscription} décrit le processus de création d'un nouveau
+compte utilisateur. L'utilisateur saisit ses informations (nom, prénom, e-mail,
+téléphone, rôle, mot de passe) via le formulaire d'inscription. Le système vérifie
+l'unicité de l'e-mail, la validité des champs (mot de passe d'au moins 8 caractères
+contenant une lettre et un chiffre) et applique une limitation de débit
+(5 tentatives maximum par tranche de 10 minutes). En cas de validation réussie, le
+mot de passe est haché avec bcrypt, le compte est enregistré en base de données et
+une confirmation est renvoyée à l'interface.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig4-inscription.png}
+  \caption{Diagramme de séquence — création de compte}
+  \label{fig:seq-inscription}
+\end{figure}
+
+\paragraph{Authentification en deux étapes}
+Le diagramme de la Figure~\ref{fig:seq-connexion} décrit l'authentification de
+l'utilisateur. L'utilisateur saisit d'abord son e-mail et son mot de passe ; le
+système vérifie les identifiants (hachage bcrypt), le statut du compte et applique
+une limitation de débit (5 tentatives par tranche de 5 minutes). Pour un enseignant
+ou un étudiant, un code OTP à six chiffres, valable 15 minutes et limité à
+5 tentatives, est alors envoyé par e-mail. L'utilisateur saisit ce code, le système
+le vérifie puis génère un jeton JWT dont la session est enregistrée en base
+(identifiant unique \code{jti}, hash du jeton, date d'expiration). Les
+administrateurs, eux, reçoivent directement le jeton sans étape OTP. Le jeton est
+ensuite stocké côté client et transmis à chaque requête API par un intercepteur HTTP.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig5-connexion.png}
+  \caption{Diagramme de séquence — authentification en deux étapes}
+  \label{fig:seq-connexion}
+\end{figure}
+
+\paragraph{Publication de ressources par l'enseignant}
+La Figure~\ref{fig:seq-publication} illustre la publication de contenu par un
+enseignant. Ce dernier sélectionne une matière puis un chapitre dans des listes
+déroulantes, renseigne une description et choisit les fichiers à déposer (vidéos et
+PDF). Chaque fichier est envoyé séquentiellement en multipart vers l'endpoint
+\endpoint{POST}{/api/chapitres/:id/upload}, qui valide le type et la taille
+(vidéo ≤ 500 Mo, PDF ≤ 20 Mo), enregistre la ressource en base et stocke le fichier
+sur le disque. Une confirmation et la progression de l'envoi sont renvoyées à
+l'interface, puis le cours devient immédiatement disponible dans le catalogue.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig6-publication.png}
+  \caption{Diagramme de séquence — publication de ressources par l'enseignant}
+  \label{fig:seq-publication}
+\end{figure}
+
+\paragraph{Lecture des cours et des vidéos}
+La Figure~\ref{fig:seq-lecture} représente le mécanisme de consultation des cours
+par un étudiant. Après connexion, il choisit un cours dans le catalogue ; le contenu
+du cours, organisé en chapitres, est chargé depuis l'API. Pour chaque chapitre,
+l'étudiant peut consulter les vidéos pédagogiques en ligne ou afficher et
+télécharger les supports PDF, sans quitter la page.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig7-lecture.png}
+  \caption{Diagramme de séquence — lecture des cours et des vidéos}
+  \label{fig:seq-lecture}
+\end{figure}
+
+\paragraph{Passage d'un quiz}
+Le diagramme de la Figure~\ref{fig:seq-quiz} montre le déroulement du passage d'un
+quiz par un étudiant. L'interface charge le quiz du chapitre via
+\endpoint{GET}{/api/chapitres/:id/quiz} ; les questions sont renvoyées \textbf{sans}
+les réponses correctes. Une fois les réponses soumises
+(\endpoint{POST}{/api/quiz/:id/soumettre}), le système charge les bonnes réponses
+depuis la base, procède à la correction automatique, calcule le score, enregistre la
+tentative et les réponses, puis renvoie le résultat qui est affiché à l'étudiant.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig8-quiz.png}
+  \caption{Diagramme de séquence — passage d'un quiz}
+  \label{fig:seq-quiz}
+\end{figure}
+
+\subsection{Choix technologiques}
+
+Les technologies retenues répondent à des exigences de productivité, d'écosystème
+et de pérennité.
+
+\textbf{Backend.} L'application est développée avec \textbf{Flask}, un framework
+Python léger et flexible. L'accès à la base de données est réalisé en SQL direct
+via les connecteurs \textbf{PyMySQL} et \textbf{mysql-connector-python}, ce qui
+garantit une maîtrise complète des requêtes pour la gestion des utilisateurs, des
+rôles, des cours, des chapitres et des évaluations. La sécurité s'appuie sur les
+bibliothèques \textbf{bcrypt} (hachage des mots de passe) et \textbf{PyJWT}
+(émission et vérification des jetons JWT), tandis que le module \textbf{flask-cors}
+contrôle les origines autorisées. L'envoi des e-mails (codes OTP et liens de
+réinitialisation) utilise la bibliothèque standard \textbf{smtplib}.
+
+\textbf{Frontend.} L'interface est réalisée avec \textbf{Angular} (version 22),
+framework TypeScript moderne permettant de créer des composants réutilisables et
+une navigation fluide. La gestion réactive de l'état (expansion des chapitres,
+alternance vidéos/PDF, progression des envois) s'appuie sur les \textbf{signals}
+d'Angular. La mise en forme est assurée par \textbf{Tailwind CSS} et
+\textbf{Bootstrap Icons}, pour un rendu responsive sur tous les écrans.
+
+\textbf{Base de données.} \textbf{MySQL} est retenu pour sa robustesse et sa capacité
+à gérer efficacement les relations entre utilisateurs, cours, chapitres, ressources
+et quiz.
+
+\textbf{Intelligence artificielle.} La génération des quiz s'appuie sur l'API
+\textbf{Groq} (modèle llama-3.3-70b) avec, en repli, une méthode locale de
+génération par règles fondée sur l'extraction de mots-clés à partir des PDF
+(bibliothèques PyPDF2 et pdfplumber) : la méthode est enregistrée dans la colonne
+\code{methode\_generation} (\code{auto}, \code{openai} ou \code{groq}).
+
+\textbf{Communication.} Le frontend et le backend communiquent par une \textbf{API
+REST} JSON échangeant des requêtes HTTP sécurisées par JWT.
+
+Ce choix technologique assure une architecture moderne, sécurisée et évolutive,
+adaptée aux besoins fonctionnels et non fonctionnels du projet.
+
+\subsection{Conception logicielle}
+
+\subsubsection{Modèle de données}
+
+Le modèle de données, détaillé en Annexe~\ref{annexe:tables}, comprend douze tables :
+
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt]
+  \item \code{users} (utilisateurs et leurs rôles), \code{sessions} (jetons JWT
+        émis et leur révocation), \code{otp\_codes} (codes OTP et tokens de
+        réinitialisation), \code{login\_attempts}
+        (suivi des tentatives de connexion pour la limitation de débit) ;
+  \item \code{cours} (titre, description, catégorie, niveau, enseignant),
+        \code{chapitres} (numéro, titre, description),
+        \code{chapitre\_ressources} (type vidéo ou PDF, métadonnées et contenu) ;
+  \item \code{quiz}, \code{quiz\_questions}, \code{quiz\_options} (structure des
+        quiz générés), \code{quiz\_attempts} et \code{quiz\_answers} (tentatives et
+        réponses des étudiants).
+\end{itemize}
+
+Un cours est décomposé directement en chapitres ; la structure hiérarchique
+cours-chapitres-ressources suffit à l'organisation du contenu et évite une table de
+sections supplémentaire. La conservation structurée des résultats de quiz (scores et
+réponses) permet un suivi précis des évaluations et la génération fiable des
+statistiques.
+
+\subsubsection{Architecture générale du système}
+
+L'architecture de l'application LOGIQA repose sur une séparation claire entre le
+frontend et le backend. Le frontend, développé avec Angular, gère l'interface
+utilisateur : consultation du catalogue, lecture des cours, dépôt des ressources par
+les enseignants et passage des quiz. Le backend, construit avec Flask, traite les
+requêtes en appliquant les règles métier : gestion des rôles, des cours et des
+ressources, génération et correction des quiz, délivrance et révocation des jetons.
+
+La communication entre les deux parties se fait par des requêtes HTTP de type API
+REST, sécurisées par JWT et restreintes par CORS aux origines autorisées. Lorsqu'un
+enseignant publie une ressource ou qu'un étudiant soumet un quiz, les données sont
+validées côté serveur, persistées dans la base MySQL (les fichiers étant stockés sur
+le disque serveur), puis renvoyées au frontend qui les présente de manière claire et
+interactive. Cette architecture modulaire et sécurisée permet une évolution facile de
+l'application.
+
+\subsubsection{Sécurité et fiabilité}
+
+La sécurité et la fiabilité de l'application reposent sur plusieurs mesures
+combinées :
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Authentification} : jetons JWT contenant un identifiant unique
+        (\code{jti}), conservés dans la table \code{sessions} sous forme hachée et
+        révocables à tout moment (déconnexion, réinitialisation du mot de passe).
+  \item \textbf{Mots de passe} : hachage bcrypt, jamais stockés ni transmis en clair,
+        politique de complexité (8 caractères minimum, une lettre et un chiffre).
+  \item \textbf{Codes OTP} : six chiffres, validité de 15 minutes, 5 tentatives
+        maximum ; le lien de réinitialisation est lui aussi stocké haché avec une
+        durée de validité limitée.
+  \item \textbf{Limitation de débit} : 5 tentatives de connexion par e-mail et par
+        tranche de 5 minutes, 5 inscriptions par tranche de 10 minutes,
+        3 demandes de réinitialisation par tranche de 10 minutes.
+  \item \textbf{Contrôle d'accès} : middlewares \code{token\_required},
+        \code{admin\_required} et \code{enseignant\_required} protègent les endpoints
+        selon le rôle, et le CORS n'autorise que l'origine du frontend.
+  \item \textbf{Validation des entrées} : contrôle de la validité de l'e-mail, des
+        longueurs de champs, des extensions et tailles de fichiers, et détection de
+        caractères suspects dans les textes.
+  \item \textbf{Fiabilité} : exceptions capturées, messages d'erreur clairs renvoyés
+        au client et journalisation (\code{logging}) des incidents côté serveur.
+\end{itemize}
+
+\subsection*{Conclusion}
+Ce chapitre a permis de présenter la conception globale de l'application LOGIQA à
+travers les différents diagrammes UML, le choix des technologies et l'architecture
+logicielle retenue. Sur la base de cette conception détaillée, le chapitre suivant
+est consacré à la réalisation et à l'implémentation de l'application, en mettant
+l'accent sur les principales fonctionnalités développées et les aspects techniques de
+mise en œuvre.
+
+\newpage

@@ -1,0 +1,138 @@
+% ===================== CHAPITRE 1 =====================
+\section{Contexte et analyse des besoins}
+
+\subsection*{Introduction}
+Ce chapitre vise à présenter le cadre général du projet de conception d'une
+plateforme e-learning, LOGIQA. Il débutera par le contexte du stage et l'environnement
+professionnel dans lequel le projet a été réalisé, puis une étude de l'existant
+afin d'identifier les limites des solutions actuellement disponibles sur le marché.
+Ensuite, les besoins fonctionnels et non fonctionnels du système seront analysés
+afin de définir les exigences à concevoir et de justifier les choix retenus pour le
+développement de la plateforme LOGIQA.
+
+\subsection{Contexte du projet et présentation du lieu de stage}
+
+GX GENEX, mon entreprise accueillante pour mon stage d'été, qui s'est déroulé
+pendant les mois de juillet et d'août, est une société d'activité informatique.
+C'est dans ce contexte que s'inscrit ce projet : la conception d'une plateforme
+e-learning permettant aux étudiants et enseignants de gérer et de consulter des
+cours en ligne de manière structurée et sécurisée. L'apprentissage à distance
+connaît une croissance importante, portée par le besoin d'accès flexible aux
+contenus pédagogiques, que ce soit pour des formations académiques ou
+professionnelles. La diversité des profils d'utilisateurs (étudiants, enseignants),
+la nécessité d'organiser les contenus par cours et chapitres, ainsi que la
+multiplicité des types de ressources pédagogiques (vidéos, supports PDF) font de
+la conception d'une plateforme claire et ergonomique une étape critique pour
+garantir une expérience d'apprentissage fluide. C'est pour cette raison que ce
+projet s'inscrit comme étant une solution locale, flexible et conviviale pour
+répondre à ces besoins.
+
+\subsection{Étude de l'existant}
+
+Sur le marché, il existe de nombreuses plateformes e-learning, allant des
+solutions généralistes (Moodle, Google Classroom) aux plateformes spécialisées
+(TakiAcademy, Coursera), ainsi que des outils propriétaires développés en
+interne par certains établissements. Certains éditeurs proposent des solutions
+open-source personnalisables, d'autres offrent des services payants plus complets
+avec hébergement inclus. En outre, certains établissements utilisent encore des
+systèmes de gestion de contenu génériques peu adaptés à la pédagogie.
+
+Ces solutions existantes présentent cependant plusieurs limites : beaucoup se
+contentent d'une structuration rigide des cours sans réel accompagnement
+pédagogique, d'autres sont coûteuses et peu personnalisables selon les besoins
+spécifiques d'un établissement. De plus, l'accès à certaines plateformes est
+restreint par des licences payantes et peu adapté à une intégration sur mesure,
+et les interfaces proposées sont parfois peu ergonomiques ou surchargées pour un
+usage simple.
+
+Ces lacunes renforcent l'intérêt de développer une solution adaptable, légère et
+orientée utilisateur.
+
+\subsection{Présentation de la plateforme LOGIQA}
+
+LOGIQA est une plateforme e-learning conçue pour organiser et diffuser des cours
+en ligne de manière structurée. Chaque cours y est décomposé en \textbf{chapitres},
+chaque chapitre regroupant des ressources pédagogiques telles que des vidéos et
+des supports PDF. Les cours sont caractérisés par une catégorie (Programmation,
+Mathématiques, Développement Web, etc.) et un niveau (Débutant, Intermédiaire),
+ce qui permet de les classer et de les rechercher facilement dans le catalogue.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig1-logo.png}
+  \caption{Logo de la plateforme LOGIQA}
+  \label{fig:logo}
+\end{figure}
+
+La plateforme s'articule autour de \textbf{trois profils d'utilisateurs} :
+l'\textbf{administrateur}, qui gère les comptes et supervise la plateforme ;
+l'\textbf{enseignant}, qui crée et gère le contenu pédagogique mis à disposition
+des étudiants ; et l'\textbf{étudiant}, qui consulte le catalogue de cours, y
+accède et passe les quiz associés aux chapitres. Chaque cours comporte des
+métadonnées descriptives (catégorie, niveau, nombre de chapitres) permettant à
+l'étudiant de faire un choix éclairé. L'accès aux fonctionnalités est protégé par
+un système d'authentification sécurisé à deux étapes, fondé sur des jetons JWT et
+un code OTP envoyé par e-mail, garantissant que seuls les utilisateurs identifiés
+peuvent consulter ou gérer les contenus qui leur sont associés.
+
+\subsection{Analyse des besoins}
+
+\subsubsection{Besoins fonctionnels}
+
+Les besoins fonctionnels identifiés pour la plateforme LOGIQA sont les suivants :
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Inscription et authentification sécurisées} : création de compte
+        (administrateur, enseignant, étudiant), connexion en deux étapes
+        (identifiants puis code OTP envoyé par e-mail), réinitialisation du mot de
+        passe par lien temporaire envoyé par e-mail, et déconnexion avec révocation
+        du jeton.
+  \item \textbf{Gestion des comptes par l'administrateur} : consultation de la liste
+        des utilisateurs, activation ou désactivation d'un compte, modification d'un
+        rôle et suppression d'un compte.
+  \item \textbf{Gestion des cours} : création, modification et suppression des cours
+        par l'enseignant, organisation en chapitres, classement par catégorie et
+        niveau, consultation et recherche dans le catalogue.
+  \item \textbf{Diffusion de ressources pédagogiques} : dépôt de vidéos
+        (formats MP4, MKV, WEBM, MOV, AVI) et de documents PDF par l'enseignant,
+        consultation en ligne et téléchargement par l'étudiant.
+  \item \textbf{Création et passage de quiz} : génération automatique de quiz à
+        partir des ressources d'un chapitre grâce à l'intelligence artificielle,
+        passage des quiz par l'étudiant, correction automatique et calcul du score,
+        historique des tentatives.
+  \item \textbf{Tableau de bord administrateur} : statistiques globales (nombre
+        d'utilisateurs, d'enseignants, de cours, de chapitres, de ressources, de
+        quiz et de tentatives) et taux de réussite moyen.
+  \item \textbf{Espace enseignant} : tableau de bord présentant le nombre de cours
+        publiés et le nombre total de chapitres, liste des cours avec possibilité de
+        modification ou de suppression.
+  \item \textbf{Catalogue de cours} : recherche par mot-clé, filtres par catégorie,
+        tri et pagination.
+\end{enumerate}
+
+\subsubsection{Besoins non fonctionnels}
+
+Les besoins non fonctionnels incluent la sécurité (authentification JWT, hachage
+des mots de passe avec bcrypt, limitation du nombre de tentatives de connexion,
+contrôle d'accès basé sur les rôles et révocation des sessions), la performance
+(temps de réponse inférieur à 3 secondes), la compatibilité multiplateforme
+(PC, tablette, smartphone), ainsi qu'une interface ergonomique adoptant un design
+responsive adapté à tous les écrans.
+
+\subsubsection{Évolutions non implémentées}
+
+Les éléments suivants ont été identifiés au cours de l'analyse mais \textbf{ne font
+pas partie de la version réalisée} : l'inscription et la désinscription des
+apprenants à un cours, l'envoi de notifications, le suivi de progression persisté
+par chapitre, la modification du profil depuis l'application, ainsi que la gestion
+des catégories par l'administrateur. Ils sont repris en perspective dans la
+conclusion générale.
+
+\subsection*{Conclusion}
+Ce chapitre a permis de définir le contexte, d'identifier les besoins et de
+présenter les contraintes liées à la conception d'une plateforme e-learning. Il
+constitue le point de départ pour la conception de l'application. Le chapitre
+suivant sera consacré à la conception UML du système, illustrant les interactions,
+les classes et le fonctionnement global de l'application.
+
+\newpage

@@ -1,0 +1,118 @@
+% ===================== ANNEXES =====================
+\appendix
+\section{Structure de la base de données}
+\label{annexe:tables}
+
+La base de données MySQL de la plateforme LOGIQA est composée de douze tables :
+
+\begin{longtable}{>{\bfseries}p{3.4cm}p{11.2cm}}
+\toprule
+Table & Rôle \\
+\midrule
+\endfirsthead
+\toprule
+Table & Rôle \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{users} & Informations des utilisateurs (nom, prénom, e-mail, téléphone, mot de passe haché, rôle \code{admin}/\code{etudiant}/\code{enseignant}, statut actif/inactif, dates de création et de dernière connexion). \\
+\code{sessions} & Jetons JWT émis (identifiant unique \code{jti}, hash du jeton, expiration, indicateur de révocation) : permet la déconnexion et la révocation après réinitialisation du mot de passe. \\
+\code{otp\_codes} & Codes OTP à six chiffres (expiration, nombre de tentatives) et jetons de réinitialisation de mot de passe. \\
+\code{login\_attempts} & Journal des tentatives de connexion et des demandes de réinitialisation, servant à la limitation de débit (rate limiting). \\
+\code{cours} & Cours (titre, description, catégorie, niveau, enseignant créateur, date de création). \\
+\code{chapitres} & Chapitres d'un cours (numéro, titre, description). \\
+\code{chapitre\_ressources} & Ressources pédagogiques : type \code{video} ou \code{pdf}, nom d'origine et nom stocké du fichier, taille, type MIME, enseignant déposant. \\
+\code{quiz} & Quiz rattachés à un chapitre (titre, description, nombre de questions, méthode de génération \code{auto}/\code{openai}/\code{groq}, créateur). \\
+\code{quiz\_questions} & Questions d'un quiz (texte, ordre d'affichage). \\
+\code{quiz\_options} & Options de chaque question, dont une seule marquée \code{est\_correcte}. \\
+\code{quiz\_attempts} & Tentatives de passage d'un quiz (étudiant, score, nombre de questions, date de complétion) — base du calcul du taux de réussite. \\
+\code{quiz\_answers} & Réponses détaillées d'une tentative (question et option choisie). \\
+\end{longtable}
+
+\section{Principales routes de l'API}
+\label{annexe:api}
+
+L'API REST JSON exposée par le backend Flask compte 37 routes ; les principales sont
+listées ci-dessous (« Public » : sans jeton ; « Connecté » : jeton JWT valide ;
+« Admin » / « Enseignant » : rôle requis).
+
+\begin{longtable}{p{1.5cm}p{5.6cm}p{2cm}p{5.2cm}}
+\toprule
+Méthode & Route & Accès & Description \\
+\midrule
+\endfirsthead
+\toprule
+Méthode & Route & Accès & Description \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{l}{\emph{Authentification}} \\
+POST & \code{/api/register} & Public & Création d'un compte (validation, hachage bcrypt, limitation de débit). \\
+POST & \code{/api/login} & Public & Vérification des identifiants ; émission d'un code OTP par e-mail (JWT direct pour l'admin). \\
+POST & \code{/api/verify-otp} & Public & Vérification du code OTP et délivrance du jeton JWT. \\
+POST & \code{/api/resend-email} & Public & Renvoi du code OTP ou du lien de réinitialisation. \\
+POST & \code{/api/forgot-password} & Public & Envoi d'un lien de réinitialisation (jeton haché, 15 minutes). \\
+POST & \code{/api/reset-password} & Public & Mise à jour du mot de passe et révocation des sessions. \\
+POST & \code{/api/logout} & Connecté & Révocation du jeton courant. \\
+GET & \code{/api/me} & Connecté & Profil de l'utilisateur connecté. \\
+\midrule
+\multicolumn{4}{l}{\emph{Cours et chapitres}} \\
+GET & \code{/api/cours} & Connecté & Liste des cours (filtres \code{search}, \code{categorie}, pagination, tri). \\
+GET & \code{/api/cours/:id} & Connecté & Détail d'un cours et de ses chapitres. \\
+POST & \code{/api/cours} & Enseignant & Création d'un cours. \\
+PUT & \code{/api/cours/:id} & Enseignant & Modification d'un cours. \\
+DELETE & \code{/api/cours/:id} & Enseignant & Suppression d'un cours. \\
+GET & \code{/api/enseignant/cours} & Enseignant & Cours de l'enseignant connecté (« Mes cours »). \\
+POST & \code{/api/chapitres/:id/upload} & Enseignant & Dépôt d'une ressource (vidéo ou PDF) en multipart. \\
+GET & \code{/api/chapitres/:id/resources} & Connecté & Ressources (vidéos, PDF) d'un chapitre. \\
+DELETE & \code{/api/chapitres/:id/resources/:type/:index} & Enseignant & Suppression d'une ressource. \\
+GET & \code{/api/ressources/:id/download} & Connecté & Téléchargement d'une ressource. \\
+\midrule
+\multicolumn{4}{l}{\emph{Quiz}} \\
+POST & \code{/api/chapitres/:id/quiz/generer} & Enseignant & Génération d'un quiz par IA (Groq) ou par règles locales. \\
+GET & \code{/api/chapitres/:id/quiz} & Connecté & Quiz d'un chapitre (questions sans les bonnes réponses). \\
+GET & \code{/api/quiz/:id} & Connecté & Détail d'un quiz. \\
+POST & \code{/api/quiz/:id/regenerer} & Enseignant & Régénération des questions d'un quiz. \\
+POST & \code{/api/quiz/:id/soumettre} & Connecté & Soumission, correction automatique et calcul du score. \\
+GET & \code{/api/quiz/:id/resultat} & Connecté & Résultat d'une tentative. \\
+\midrule
+\multicolumn{4}{l}{\emph{Administration}} \\
+GET & \code{/api/admin/stats} & Admin & Statistiques globales (10 indicateurs, taux de réussite). \\
+GET & \code{/api/admin/users} & Admin & Liste des utilisateurs (filtres rôle/statut/recherche). \\
+PUT & \code{/api/admin/users/:id/status} & Admin & Activation / désactivation d'un compte. \\
+PUT & \code{/api/admin/users/:id/role} & Admin & Changement de rôle. \\
+DELETE & \code{/api/admin/users/:id} & Admin & Suppression d'un compte. \\
+GET & \code{/api/admin/quiz} & Admin & Liste des quiz (filtres, pagination). \\
+DELETE & \code{/api/admin/quiz/:id} & Admin & Suppression d'un quiz. \\
+GET & \code{/api/admin/ressources} & Admin & Liste des ressources. \\
+DELETE & \code{/api/admin/ressources/:id} & Admin & Suppression d'une ressource. \\
+GET & \code{/api/admin/cours} & Admin & Liste de tous les cours. \\
+POST & \code{/api/admin/cours} & Admin & Création d'un cours. \\
+DELETE & \code{/api/admin/cours/:id} & Admin & Suppression d'un cours. \\
+\end{longtable}
+
+\section{Stack technique et configuration}
+\label{annexe:stack}
+
+\begin{longtable}{p{4.2cm}p{10.5cm}}
+\toprule
+Composant & Éléments retenus \\
+\midrule
+\endfirsthead
+\toprule
+Composant & Éléments retenus \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Backend & Python, Flask 3, PyMySQL et mysql-connector-python (SQL direct), bcrypt, PyJWT, flask-cors, python-dotenv, smtplib (e-mails), PyPDF2 et pdfplumber (extraction de texte). \\
+Frontend & Angular 22 (TypeScript), signals pour l'état réactif, Tailwind CSS 4, Bootstrap Icons, routeur Angular et intercepteur HTTP (JWT). \\
+Base de données & MySQL (utf8mb4, base \code{logiqa}, initialisation et compte administrateur initialisés par \code{init\_db.py}). \\
+Intelligence artificielle & API Groq (modèle \code{llama-3.3-70b-versatile}) avec méthode locale « auto » en repli ; clés configurées dans le fichier \code{.env}. \\
+Communication & API REST JSON (JWT en-tête \code{Authorization}), CORS restreint à \code{http://localhost:4200}. \\
+Environnement de développement & Frontend sur \code{localhost:4200}, backend sur \code{localhost:3000}, fichiers de cours dans \code{uploads/}, vidéos et PDF statiques dans \code{frontend/public/}. \\
+\end{longtable}
+
+\newpage
