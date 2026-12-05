@@ -36,7 +36,7 @@ app = Flask(__name__)
 # ===== CORS =====
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:4200').rstrip('/')
 CORS(app, resources={
-    r"/api/*": {
+    r"/api/.*": {
         "origins": list(dict.fromkeys([
             "http://localhost:4200",
             "http://127.0.0.1:4200",
