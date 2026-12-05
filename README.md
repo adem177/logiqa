@@ -67,6 +67,9 @@ Copy-Item .env.example .env
 | `DB_SSL_CA` | CA certificate bundle path when TLS is enabled | `/etc/ssl/certs/ca-certificates.crt` |
 | `PORT` | Flask API port | `3000` |
 | `JWT_SECRET` | Secret for signing JWT tokens | long random string |
+| `FRONTEND_URL` | Public frontend URL for CORS and password-reset links | `http://localhost:4200` |
+| `EMAIL_ADDRESS` | Gmail address used to send account emails | your sender address |
+| `EMAIL_APP_PASSWORD` | Google App Password for the sender account | keep this secret |
 | `ADMIN_EMAIL` | Admin email seeded at startup | `admin@logiqa.local` |
 | `ADMIN_PASSWORD` | Password for the seeded admin | use a strong unique value in production |
 | `ADMIN_NOM` / `ADMIN_PRENOM` | Admin display name (optional) | `Admin` / `Logiqa` |
@@ -77,6 +80,9 @@ Copy-Item .env.example .env
    - After changing `.env`, restart `python app.py`.
    - In production, set a custom `ADMIN_EMAIL` and `ADMIN_PASSWORD`; startup
      migrates the existing default seeded admin account to those values.
+   - In production, set `FRONTEND_URL` to the public URL where the Angular app
+     is hosted, and configure `EMAIL_ADDRESS` plus a Google App Password in
+     `EMAIL_APP_PASSWORD` to enable verification and password-reset emails.
 
 Example `.env` after editing:
 

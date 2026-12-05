@@ -38,10 +38,22 @@ export class ForgotPasswordComponent {
           this.message.set(res.message);
           this.loading.set(false);
         },
-        error: (err) => {
-          this.errorMessage.set(err.error?.error || 'Une erreur est survenue.');
+        error: (err: unknown) => {
+          this.errorMessage.set(this.getErrorMessage(err));
           this.loading.set(false);
         }
       });
+  }
+
+  private getErrorMessage(err: unknown): string {
+    if (typeof err === 'object' && err !== null && 'error' in err) {
+      const payload = err.error;
+      if (typeof payload === 'object' && payload !== null && 'error' in payload) {
+        const message = payload.error;
+        if (typeof message === 'string') return message;
+      }
+    }
+
+    return 'Impossible d’envoyer le lien pour le moment. Réessayez plus tard.';
   }
 }

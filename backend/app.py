@@ -34,9 +34,14 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 
 # ===== CORS =====
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:4200').rstrip('/')
 CORS(app, resources={
     r"/api/*": {
-        "origins": ["http://localhost:4200", "http://127.0.0.1:4200"],
+        "origins": list(dict.fromkeys([
+            "http://localhost:4200",
+            "http://127.0.0.1:4200",
+            FRONTEND_URL,
+        ])),
         "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         "allow_headers": ["Content-Type", "Authorization"]
     }
@@ -504,7 +509,7 @@ def forgot_password():
             conn.commit()
 
             # Le lien envoyé par email contient le token EN CLAIR ; seule sa version hachée est en base.
-            reset_url = f"http://localhost:4200/reset-password?token={raw_token}&user_id={user['id']}"
+            reset_url = f"{FRONTEND_URL}/reset-password?token={raw_token}&user_id={user['id']}"
 
             threading.Thread(target=send_reset_password_email, args=(email, reset_url), daemon=True).start()
 
