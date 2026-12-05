@@ -6,6 +6,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, EMPTY } from 'rxjs';
 import { takeUntil, timeout, catchError, finalize } from 'rxjs/operators';
 import { environment } from '../../environments/environements';
+import { apiErrorMessage } from '../core/api-error';
 import { Auth } from '../core/auth';
 
 @Component({
@@ -169,7 +170,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         } else if (err.status === 0) {
           this.errorMessage = '❌ Impossible de joindre le serveur (CORS / réseau / extension bloquante).';
         } else {
-          this.errorMessage = err.error?.error || err.error?.message || 'Identifiants incorrects.';
+          this.errorMessage = apiErrorMessage(err, 'Identifiants incorrects.');
         }
 
         this.errorVisible = true;
@@ -259,7 +260,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         } else if (err.status === 0) {
           this.errorMessage = '❌ Problème de connexion.';
         } else {
-          this.errorMessage = err.error?.error || err.error?.message || 'Code incorrect ou expiré.';
+          this.errorMessage = apiErrorMessage(err, 'Code incorrect ou expiré.');
         }
         this.errorVisible = true;
         this.otpCode = '';
@@ -314,7 +315,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         } else if (err.status === 0) {
           this.errorMessage = '❌ Problème de connexion.';
         } else {
-          this.errorMessage = err.error?.error || err.error?.message || "Erreur lors de l'envoi.";
+          this.errorMessage = apiErrorMessage(err, "Erreur lors de l'envoi.");
         }
         this.errorVisible = true;
         return EMPTY;

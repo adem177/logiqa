@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { environment } from '../../environments/environements';
+import { apiErrorMessage } from '../core/api-error';
 
 @Component({
   selector: 'app-reset-password',
@@ -59,7 +60,7 @@ export class ResetPasswordComponent implements OnInit {
           setTimeout(() => this.router.navigate(['/login']), 2000);
         },
         error: (err) => {
-          this.errorMessage.set(err.error?.error || 'Une erreur est survenue.');
+          this.errorMessage.set(apiErrorMessage(err, 'Une erreur est survenue.'));
           this.loading.set(false);
         }
       });

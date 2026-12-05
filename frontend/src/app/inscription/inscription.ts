@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../environments/environements';
+import { apiErrorMessage } from '../core/api-error';
 
 type Role = 'etudiant' | 'enseignant' | 'admin';
 
@@ -203,7 +204,7 @@ export class InscriptionComponent {
           }, 1500);
         },
         error: (err) => {
-          this.showError(err.error?.error || 'Erreur lors de la création du compte.');
+          this.showError(apiErrorMessage(err, 'Erreur lors de la création du compte.'));
           this.isSubmitting.set(false);
         }
       });

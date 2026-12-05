@@ -40,6 +40,9 @@ yarn-error.log*
 Thumbs.db
 Desktop.ini
 
+# ===== Vercel =====
+.vercel/
+
 # ===== IDE / editors =====
 .vscode/
 .idea/

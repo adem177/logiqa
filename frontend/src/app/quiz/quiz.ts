@@ -2,6 +2,7 @@ import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { QuizService, Quiz, QuizQuestion, QuizCorrection } from '../services/quiz.service';
+import { apiErrorMessage } from '../core/api-error';
 
 @Component({
   selector: 'app-quiz',
@@ -68,7 +69,7 @@ export class QuizComponent implements OnInit {
       },
       error: (err) => {
         const status = err.status;
-        const message = err.error?.error || 'Erreur lors du chargement du quiz.';
+        const message = apiErrorMessage(err, 'Erreur lors du chargement du quiz.');
         if (status === 410) {
           this.error.set(`⏰ ${message}`);
         } else {
@@ -123,7 +124,7 @@ export class QuizComponent implements OnInit {
       },
       error: (err) => {
         const status = err.status;
-        const message = err.error?.error || 'Erreur lors de la soumission.';
+        const message = apiErrorMessage(err, 'Erreur lors de la soumission.');
         if (status === 410) {
           this.error.set(`⏰ ${message}`);
         } else {
@@ -164,7 +165,7 @@ export class QuizComponent implements OnInit {
         this.loadQuiz(result.new_quiz_id);
       },
       error: (err) => {
-        this.error.set(err.error?.error || 'Erreur lors de la génération du nouveau quiz.');
+        this.error.set(apiErrorMessage(err, 'Erreur lors de la génération du nouveau quiz.'));
         this.regenerating.set(false);
         this.loading.set(false);
       }

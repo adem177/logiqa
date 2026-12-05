@@ -14,14 +14,16 @@ def get_mysql_connection_options(include_database=True):
 
     use_ssl = os.getenv('DB_SSL', '').strip().lower() in {'1', 'true', 'yes', 'on'}
     if use_ssl:
+        # DB_SSL_CA est optionnel : sans lui, le magasin de certificats
+        # système par défaut fait foi (cas de TiDB Cloud, qui utilise un
+        # certificat public).
         ssl_ca = os.getenv('DB_SSL_CA')
-        if not ssl_ca:
-            raise ValueError('DB_SSL_CA is required when DB_SSL is enabled')
 
         options.update({
-            'ssl_ca': ssl_ca,
             'ssl_verify_cert': True,
             'ssl_verify_identity': True,
         })
+        if ssl_ca:
+            options['ssl_ca'] = ssl_ca
 
     return options

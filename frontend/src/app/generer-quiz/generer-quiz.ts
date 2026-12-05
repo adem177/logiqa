@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { QuizService } from '../services/quiz.service';
 import { COURSES_DETAILS, CourseDetail, Chapter } from '../data/course-data';
+import { apiErrorMessage } from '../core/api-error';
 
 @Component({
   selector: 'app-generer-quiz',
@@ -68,7 +69,7 @@ export class GenererQuizComponent implements OnInit {
       },
       error: (err) => {
         this.generating.set(false);
-        this.errorMessage.set(err.error?.error || 'Erreur lors de la génération du quiz.');
+        this.errorMessage.set(apiErrorMessage(err, 'Erreur lors de la génération du quiz.'));
       }
     });
   }

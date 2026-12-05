@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EnseignantService, EnseignantCours } from '../services/enseignant.service';
 import { Auth } from '../core/auth';
+import { apiErrorMessage } from '../core/api-error';
 import { LogoutConfirmComponent } from '../shared/components/logout-confirm/logout-confirm';
 
 interface StatCard {
@@ -158,7 +159,7 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.saving.set(false);
-          this.showToast(err?.error?.error || 'Erreur lors de la modification.', 'error');
+          this.showToast(apiErrorMessage(err, 'Erreur lors de la modification.'), 'error');
         }
       });
   }
@@ -187,7 +188,7 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.deleting.set(false);
-          this.showToast(err?.error?.error || 'Erreur lors de la suppression.', 'error');
+          this.showToast(apiErrorMessage(err, 'Erreur lors de la suppression.'), 'error');
         }
       });
   }

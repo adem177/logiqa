@@ -7,6 +7,7 @@ import { concatMap, last, from, tap } from 'rxjs';
 import { COURSES_DETAILS } from '../data/course-data'; // ajuste le chemin selon ton arborescence
 import { Auth } from '../core/auth';
 import { environment } from '../../environments/environements';
+import { apiErrorMessage } from '../core/api-error';
 
 type FileType = 'video' | 'pdf';
 
@@ -225,7 +226,7 @@ export class EnseignantUploadComponent {
 
   /** Message lisible à partir de la réponse d'erreur HTTP. */
   private errorMessage(err: any): string {
-    const backendMessage = err?.error?.error;
+    const backendMessage = apiErrorMessage(err, '');
     if (backendMessage) return backendMessage;
 
     switch (err?.status) {

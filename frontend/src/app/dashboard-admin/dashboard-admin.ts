@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AdminService, AdminStats, AdminUser, AdminQuiz, AdminRessource, AdminCours } from '../services/admin.service';
+import { apiErrorMessage } from '../core/api-error';
 
 type AdminTab = 'dashboard' | 'utilisateurs' | 'matieres' | 'quiz' | 'ressources';
 
@@ -112,7 +113,7 @@ export class AdminDashboardComponent implements OnInit {
         this.actionLoading.set(null);
       },
       error: (err) => {
-        this.showToast(err.error?.error || 'Erreur lors de la modification.', 'error');
+        this.showToast(apiErrorMessage(err, 'Erreur lors de la modification.'), 'error');
         this.actionLoading.set(null);
       }
     });
@@ -131,7 +132,7 @@ export class AdminDashboardComponent implements OnInit {
         this.actionLoading.set(null);
       },
       error: (err) => {
-        this.showToast(err.error?.error || 'Erreur lors du changement de rôle.', 'error');
+        this.showToast(apiErrorMessage(err, 'Erreur lors du changement de rôle.'), 'error');
         select.value = user.role;
         this.actionLoading.set(null);
       }
@@ -148,7 +149,7 @@ export class AdminDashboardComponent implements OnInit {
         this.actionLoading.set(null);
       },
       error: (err) => {
-        this.showToast(err.error?.error || 'Erreur lors de la suppression.', 'error');
+        this.showToast(apiErrorMessage(err, 'Erreur lors de la suppression.'), 'error');
         this.actionLoading.set(null);
       }
     });
@@ -188,7 +189,7 @@ export class AdminDashboardComponent implements OnInit {
         this.creating.set(false);
       },
       error: (err) => {
-        this.showToast(err.error?.error || 'Erreur lors de la création.', 'error');
+        this.showToast(apiErrorMessage(err, 'Erreur lors de la création.'), 'error');
         this.creating.set(false);
       }
     });
@@ -204,7 +205,7 @@ export class AdminDashboardComponent implements OnInit {
         this.actionLoading.set(null);
       },
       error: (err) => {
-        this.showToast(err.error?.error || 'Erreur lors de la suppression.', 'error');
+        this.showToast(apiErrorMessage(err, 'Erreur lors de la suppression.'), 'error');
         this.actionLoading.set(null);
       }
     });
@@ -225,7 +226,7 @@ export class AdminDashboardComponent implements OnInit {
         this.actionLoading.set(null);
       },
       error: (err) => {
-        this.showToast(err.error?.error || 'Erreur lors de la suppression.', 'error');
+        this.showToast(apiErrorMessage(err, 'Erreur lors de la suppression.'), 'error');
         this.actionLoading.set(null);
       }
     });
@@ -242,7 +243,7 @@ export class AdminDashboardComponent implements OnInit {
         this.actionLoading.set(null);
       },
       error: (err) => {
-        this.showToast(err.error?.error || 'Erreur lors de la suppression.', 'error');
+        this.showToast(apiErrorMessage(err, 'Erreur lors de la suppression.'), 'error');
         this.actionLoading.set(null);
       }
     });

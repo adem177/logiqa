@@ -62,8 +62,10 @@ MAX_FIELD_LENGTH = 200
 MAX_DESCRIPTION_LENGTH = 5000
 
 # ===== UPLOAD CONFIG =====
+# Sur Vercel, le système de fichiers est en lecture seule (seul /tmp est
+# inscriptible) : UPLOAD_ROOT permet de rediriger les écritures (vidéos).
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_ROOT = os.path.join(BASE_DIR, 'public')
+UPLOAD_ROOT = os.environ.get('UPLOAD_ROOT') or os.path.join(BASE_DIR, 'public')
 UPLOAD_VIDEOS_DIR = os.path.join(UPLOAD_ROOT, 'videos')
 UPLOAD_PDFS_DIR = os.path.join(UPLOAD_ROOT, 'pdfs')
 os.makedirs(UPLOAD_VIDEOS_DIR, exist_ok=True)
@@ -158,8 +160,11 @@ def _merge_sources(static_pdfs, static_videos, ressources):
 
 ALLOWED_VIDEO_EXTENSIONS = {'mp4', 'webm', 'mov', 'avi', 'mkv'}
 ALLOWED_PDF_EXTENSIONS = {'pdf'}
-MAX_VIDEO_SIZE = 500 * 1024 * 1024  # 500 Mo
-MAX_PDF_SIZE = 20 * 1024 * 1024     # 20 Mo
+# Sur Vercel, le corps de requête est limité à 4,5 Mo : ces limites sont
+# surchargées par variables d'environnement pour renvoyer une erreur propre
+# plutôt qu'un 413 opaque.
+MAX_VIDEO_SIZE = int(os.environ.get('MAX_VIDEO_SIZE', 500 * 1024 * 1024))  # 500 Mo par défaut
+MAX_PDF_SIZE = int(os.environ.get('MAX_PDF_SIZE', 20 * 1024 * 1024))      # 20 Mo par défaut
 
 
 def allowed_extension(filename, allowed_set):
@@ -995,12 +1000,11 @@ def upload_ressource(chapitre_id):
         if not allowed_extension(original_name, ALLOWED_PDF_EXTENSIONS):
             return jsonify({"error": "Le fichier doit être un PDF."}), 400
         max_size = MAX_PDF_SIZE
-        max_label = '20 Mo'
     else:
         if not allowed_extension(original_name, ALLOWED_VIDEO_EXTENSIONS):
             return jsonify({"error": "Le fichier doit être une vidéo."}), 400
         max_size = MAX_VIDEO_SIZE
-        max_label = '500 Mo'
+    max_label = f"{max_size // (1024 * 1024)} Mo" if max_size >= 1024 * 1024 else f"{max_size} octets"
 
     # Lire le contenu du fichier en binaire
     file_content = file.read()
