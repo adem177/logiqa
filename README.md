@@ -67,14 +67,16 @@ Copy-Item .env.example .env
 | `DB_SSL_CA` | CA certificate bundle path when TLS is enabled | `/etc/ssl/certs/ca-certificates.crt` |
 | `PORT` | Flask API port | `3000` |
 | `JWT_SECRET` | Secret for signing JWT tokens | long random string |
-| `ADMIN_EMAIL` | Default admin email (seeded at startup) | `admin@logiqa.local` |
-| `ADMIN_PASSWORD` | Default admin password | change in production |
+| `ADMIN_EMAIL` | Admin email seeded at startup | `admin@logiqa.local` |
+| `ADMIN_PASSWORD` | Password for the seeded admin | use a strong unique value in production |
 | `ADMIN_NOM` / `ADMIN_PRENOM` | Admin display name (optional) | `Admin` / `Logiqa` |
 
 3. Important:
    - Do **not** commit `.env` (it is in `.gitignore`).
    - Do commit `.env.example` so others know which variables are required.
    - After changing `.env`, restart `python app.py`.
+   - In production, set a custom `ADMIN_EMAIL` and `ADMIN_PASSWORD`; startup
+     migrates the existing default seeded admin account to those values.
 
 Example `.env` after editing:
 

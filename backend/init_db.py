@@ -6,20 +6,73 @@ from db_config import get_mysql_connection_options
 
 load_dotenv()
 
-ADMIN_EMAIL = os.getenv('ADMIN_EMAIL', 'admin@logiqa.local')
-ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'Admin123!')
+DEFAULT_ADMIN_EMAIL = 'admin@logiqa.local'
+DEFAULT_ADMIN_PASSWORD = 'Admin123!'
+ADMIN_EMAIL = os.getenv('ADMIN_EMAIL', DEFAULT_ADMIN_EMAIL)
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', DEFAULT_ADMIN_PASSWORD)
 ADMIN_NOM = os.getenv('ADMIN_NOM', 'Admin')
 ADMIN_PRENOM = os.getenv('ADMIN_PRENOM', 'Logiqa')
 
 
 def seed_admin(cursor, connection):
-    """Create the default admin account if it does not already exist."""
-    cursor.execute("SELECT id FROM users WHERE email = %s", (ADMIN_EMAIL,))
-    if cursor.fetchone():
+    """Create or safely migrate the seeded admin account."""
+    cursor.execute(
+        "SELECT id, password FROM users WHERE email = %s AND role = 'admin'",
+        (ADMIN_EMAIL,),
+    )
+    existing_admin = cursor.fetchone()
+    if existing_admin:
+        if (
+            ADMIN_EMAIL == DEFAULT_ADMIN_EMAIL
+            and ADMIN_PASSWORD != DEFAULT_ADMIN_PASSWORD
+        ):
+            stored_hash = existing_admin[1]
+            if isinstance(stored_hash, str):
+                stored_hash = stored_hash.encode('utf-8')
+            if bcrypt.checkpw(
+                DEFAULT_ADMIN_PASSWORD.encode('utf-8'), stored_hash
+            ):
+                hashed = bcrypt.hashpw(
+                    ADMIN_PASSWORD.encode('utf-8'), bcrypt.gensalt()
+                ).decode('utf-8')
+                cursor.execute(
+                    "UPDATE users SET password = %s WHERE id = %s",
+                    (hashed, existing_admin[0]),
+                )
+                connection.commit()
+                print("✅ Default admin password updated from environment config.")
+                return
         print(f"ℹ️  Admin already exists ({ADMIN_EMAIL}).")
         return
 
+    default_admin = None
+    if ADMIN_EMAIL != DEFAULT_ADMIN_EMAIL:
+        cursor.execute(
+            "SELECT id FROM users WHERE email = %s AND role = 'admin'",
+            (DEFAULT_ADMIN_EMAIL,),
+        )
+        default_admin = cursor.fetchone()
+
     hashed = bcrypt.hashpw(ADMIN_PASSWORD.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    if default_admin:
+        cursor.execute(
+            """
+            UPDATE users
+            SET nom = %s, prenom = %s, email = %s, password = %s
+            WHERE id = %s
+            """,
+            (
+                ADMIN_NOM,
+                ADMIN_PRENOM,
+                ADMIN_EMAIL,
+                hashed,
+                default_admin[0],
+            ),
+        )
+        connection.commit()
+        print("✅ Default admin account updated from environment config.")
+        return
+
     cursor.execute(
         """
         INSERT INTO users (nom, prenom, email, password, telephone, role)
