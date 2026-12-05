@@ -63,6 +63,8 @@ Copy-Item .env.example .env
 | `DB_PASSWORD` | MySQL password | your password (empty `""` if none) |
 | `DB_NAME` | Database name | `logiqa` |
 | `DB_PORT` | MySQL port | `3306` |
+| `DB_SSL` | Enable TLS for the database connection | `false` |
+| `DB_SSL_CA` | CA certificate bundle path when TLS is enabled | `/etc/ssl/certs/ca-certificates.crt` |
 | `PORT` | Flask API port | `3000` |
 | `JWT_SECRET` | Secret for signing JWT tokens | long random string |
 | `ADMIN_EMAIL` | Default admin email (seeded at startup) | `admin@logiqa.local` |
@@ -82,6 +84,8 @@ DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_NAME=logiqa
 DB_PORT=3306
+DB_SSL=false
+DB_SSL_CA=
 PORT=3000
 JWT_SECRET=a_long_random_secret_phrase
 ADMIN_EMAIL=admin@logiqa.local
@@ -92,6 +96,11 @@ ADMIN_PASSWORD=Admin123!
 
 Make sure MySQL is running (XAMPP, local MySQL, etc.).  
 You do **not** need to create the database or tables by hand.
+
+For a cloud database that requires TLS, set `DB_SSL=true` and `DB_SSL_CA` to
+the provider's CA certificate file. TiDB Cloud Starter uses port `4000` and
+requires TLS; its connection dialog provides the host, port, user, password,
+and CA certificate.
 
 ### 5. Run the API
 

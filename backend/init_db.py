@@ -2,14 +2,9 @@ import mysql.connector
 import os
 import bcrypt
 from dotenv import load_dotenv
+from db_config import get_mysql_connection_options
 
 load_dotenv()
-
-DB_HOST = os.getenv('DB_HOST', 'localhost')
-DB_USER = os.getenv('DB_USER', 'root')
-DB_PASSWORD = os.getenv('DB_PASSWORD', '')
-DB_NAME = os.getenv('DB_NAME', 'logiqa')
-DB_PORT = int(os.getenv('DB_PORT', 3306))
 
 ADMIN_EMAIL = os.getenv('ADMIN_EMAIL', 'admin@logiqa.local')
 ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'Admin123!')
@@ -193,20 +188,18 @@ def init_database():
     existing tables, so data created by users is preserved across restarts."""
     connection = None
     cursor = None
+    database_name = os.getenv('DB_NAME', 'logiqa')
     try:
         connection = mysql.connector.connect(
-            host=DB_HOST,
-            user=DB_USER,
-            password=DB_PASSWORD,
-            port=DB_PORT,
+            **get_mysql_connection_options(include_database=False)
         )
         cursor = connection.cursor()
 
         cursor.execute(
-            f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}` "
+            f"CREATE DATABASE IF NOT EXISTS `{database_name}` "
             "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         )
-        cursor.execute(f"USE `{DB_NAME}`")
+        cursor.execute(f"USE `{database_name}`")
 
         # ✅ CREATE TABLE IF NOT EXISTS : ne touche jamais aux données existantes
         cursor.execute("""
@@ -385,7 +378,7 @@ def init_database():
         """)
 
         connection.commit()
-        print(f"✅ Database `{DB_NAME}` ready (users, sessions, otp_codes, login_attempts, cours, chapitres, quiz).")
+        print(f"✅ Database `{database_name}` ready (users, sessions, otp_codes, login_attempts, cours, chapitres, quiz).")
 
         seed_admin(cursor, connection)
         seed_courses_and_chapters(cursor, connection)
